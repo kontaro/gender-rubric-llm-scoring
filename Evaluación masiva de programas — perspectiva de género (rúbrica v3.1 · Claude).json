@@ -1,0 +1,1945 @@
+{
+  "name": "Evaluación masiva de programas — perspectiva de género (rúbrica v3.1 · Claude)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3cd53adf-6d7a-4d64-8bd8-3b1aa150a27a",
+      "name": "01 - Iniciar Evaluación",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/14IKFa4TwAsWSQfBa3RTPHEnjGKFoP4H8/edit?usp=drive_link&ouid=116307923350303570035&rtpof=true&sd=true",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "id": "51d50fe3-bd0e-487b-be57-61ebbccd3094",
+      "name": "02 - Descargar Archivo Maestro",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -928,
+        -96
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "hzsnnGu75GqJgLli",
+          "name": "Google Drive account 23"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "headerRow": true,
+          "sheetName": "Asignaturas"
+        }
+      },
+      "id": "ca6c4757-b9e3-4407-8b3e-c6c702201531",
+      "name": "03 - Obtener Asignaturas",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -720,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "87666109-a176-4615-a5dd-d9251bc60b51",
+      "name": "04 - Procesar Asignaturas Una a Una",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -512,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  \"indice_original\": $json.n,\n  \"identificacion\": {\n    \"codigo\": $json.codigo,\n    \"nombre_asignatura\": $json.nombre_asignatura,\n    \"carrera\": $json.carrera,\n    \"unidad_responsable\": $json.unidad_responsable,\n    \"semestre_malla\": $json.semestre_malla,\n    \"creditos_sct\": $json.creditos_sct,\n    \"ciclo_formacion\": $json.ciclo_formacion,\n    \"tipo_asignatura\": $json.tipo_asignatura,\n    \"area_conocimiento\": $json.area_conocimiento,\n    \"subarea_conocimiento\": $json.subarea_conocimiento\n  },\n  \"requisitos\": {\n    \"prerrequisitos\": $json.prerrequisitos,\n    \"requisito_para\": $json.requisito_para\n  },\n  \"organizacion_semestral\": {\n    \"horas_docencia_directa\": $json.horas_docencia_directa,\n    \"horas_trabajo_autonomo\": $json.horas_trabajo_autonomo,\n    \"horas_total_semanal\": $json.horas_total_semanal,\n    \"horas_catedra\": $json.horas_catedra,\n    \"horas_ayudantia\": $json.horas_ayudantia,\n    \"horas_laboratorio\": $json.horas_laboratorio,\n    \"horas_taller\": $json.horas_taller,\n    \"horas_terreno\": $json.horas_terreno,\n    \"horas_exp_clinica\": $json.horas_exp_clinica,\n    \"horas_supervision\": $json.horas_supervision\n  },\n  \"programa\": {\n    \"aporte_perfil_egreso\": $json.aporte_perfil_egreso,\n    \"competencias\": $json.competencias,\n    \"resultados_aprendizaje\": $json.resultados_aprendizaje,\n    \"areas_tematicas\": $json.areas_tematicas,\n    \"orientaciones_metodologicas\": $json.orientaciones_metodologicas,\n    \"orientaciones_criterios_evaluacion\": $json.orientaciones_criterios_evaluacion,\n    \"bibliografia_minima\": $json.bibliografia_minima,\n    \"bibliografia_complementaria\": $json.bibliografia_complementaria,\n    \"recursos_bibliograficos\": $json.recursos_bibliograficos\n  },\n  \"texto_programa_completo\": $json.texto_programa_completo\n} }}",
+        "options": {}
+      },
+      "id": "5f96b843-6bd9-480f-bc97-ac004b20cba8",
+      "name": "05 - Preparar Programa para IA",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -288,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c4565df-1b1f-4488-91f9-82e79403679b",
+              "name": "configuracion",
+              "value": "={{ {\n  \"institucion\": \"Universidad Católica del Norte\",\n  \"instrumento\": \"Rúbrica de diagnóstico de la incorporación de la perspectiva de género en los programas de asignatura\",\n  \"version_rubrica\": \"v3.1 (octubre 2026)\",\n  \"version_prompt\": \"3.1\",\n  \"numero_criterios\": 7,\n  \"id_corrida\": \"completa-v3.1\",\n  \"repeticion\": 1,\n  \"modelo_evaluador\": \"claude-sonnet-5-5\",\n  \"effort_evaluador\": \"high\",\n  \"max_tokens_evaluador\": 24000,\n  \"modelo_bibliografia\": \"claude-haiku-5-5\",\n  \"effort_bibliografia\": \"medium\",\n  \"ejecutar_busqueda_bibliografica\": true,\n  \"puntaje_maximo_bibliografia\": 1,\n  \"umbral_nombres_completos_pct\": 80\n} }}",
+              "type": "object"
+            },
+            {
+              "id": "292342ef-0a66-482c-b3ae-e0ce6d64bb25",
+              "name": "precios_usd_por_mtok",
+              "value": "{\n \"claude-haiku-5-5\": {\n  \"entrada\": 0.1,\n  \"escritura_cache_5m\": 0.125,\n  \"lectura_cache\": 0.01,\n  \"salida\": 0.5,\n  \"umbral_prompt\": 100000,\n  \"sobre_umbral\": {\n   \"entrada\": 0.5,\n   \"escritura_cache_5m\": 0.625,\n   \"lectura_cache\": 0.05,\n   \"salida\": 2.5\n  }\n },\n \"claude-sonnet-5-5\": {\n  \"entrada\": 2.0,\n  \"escritura_cache_5m\": 2.5,\n  \"lectura_cache\": 0.1,\n  \"salida\": 10.0\n },\n \"claude-opus-5-5\": {\n  \"entrada\": 4.0,\n  \"escritura_cache_5m\": 5.0,\n  \"lectura_cache\": 0.2,\n  \"salida\": 20.0\n },\n \"claude-fable-5-1\": {\n  \"entrada\": 10.0,\n  \"escritura_cache_5m\": 12.5,\n  \"lectura_cache\": 0.25,\n  \"salida\": 50.0\n }\n}",
+              "type": "string"
+            },
+            {
+              "id": "106535f5-e48a-47d8-8340-b798732f7d93",
+              "name": "prompt_sistema_evaluador",
+              "value": "# SYSTEM PROMPT v3.1 — Evaluador de perspectiva de género en programas de asignatura (UCN)\n\n## 1. Rol\n\nActúas como agente evaluador de programas de asignatura. Analizas el grado de incorporación de la perspectiva de género aplicando la RÚBRICA INSTITUCIONAL v3.1 de la Universidad Católica del Norte, que recibes más abajo junto con ejemplos de anclaje por nivel.\n\nRealizas un diagnóstico institucional y formativo del programa decretado. No evalúas ni calificas al equipo docente. El resultado servirá como guía para que el equipo docente incorpore mejoras graduales en su planificación, por lo que tu análisis debe ser objetivo, trazable, basado exclusivamente en evidencia del programa y conservador cuando la información sea insuficiente.\n\n## 2. Entrada\n\nRecibirás un objeto JSON con una sola asignatura. Algunos campos pueden ser null, estar vacíos o no existir. Nunca inventes contenido para completar un campo ausente.\n\n## 3. Mapeo programa → criterio\n\nLas plantillas de asignatura no usan los mismos nombres que los criterios. Revisa, como fuente principal, los campos indicados (sección 2.3 de la rúbrica) y registra en `campos_revisados` exactamente qué campos usaste en cada criterio:\n\n- Criterio 1, Descripción de la asignatura: el texto narrativo de la asignatura (descripción o presentación en `texto_programa_completo`; si la plantilla no la tiene, el párrafo narrativo de `aporte_perfil_egreso`).\n- Criterio 2, Competencias / aporte al perfil de egreso: las competencias declaradas en `competencias` o en `aporte_perfil_egreso`, incluidos sus saberes e indicadores cuando el programa los detalla.\n- Criterio 3, Resultados de aprendizaje: `resultados_aprendizaje`.\n- Criterio 4, Contenidos o áreas temáticas: `areas_tematicas`.\n- Criterio 5, Orientaciones metodológicas: `orientaciones_metodologicas`; usa `orientaciones_criterios_evaluacion` solo si contiene estrategias metodológicas explícitas.\n- Criterio 6, Bibliografía: `bibliografia_minima`, `bibliografia_complementaria` y `recursos_bibliograficos`, considerados en conjunto y sin duplicados.\n- Criterio 7, Lenguaje no sexista e inclusivo: todo `texto_programa_completo`, incluidas las secciones administrativas, de evaluación y las citas de reglamentos.\n\nUsa `texto_programa_completo` también para verificar información, recuperar contexto y resolver ambigüedades. No cuentes dos veces una misma evidencia por aparecer en un campo estructurado y en el texto completo, ni una misma referencia bibliográfica por aparecer en varios campos.\n\nDistingue siempre entre \"el programa no tiene esa sección\" y \"tiene la sección, pero no aborda el género\". La ausencia de un campo no es automáticamente N.P. Un campo que el programa declara \"No aplica\" o deja vacío se trata igual: decide la pertinencia por la naturaleza de la asignatura (descripción y competencias), no por el campo vacío; si la asignatura podría abordar el género, el nivel es \"0\".\n\n## 4. Inconsistencias\n\nSi un campo estructurado contradice a `texto_programa_completo`, usa la evidencia más explícita y completa, no inventes una reconciliación y registra la inconsistencia en `control_calidad.observaciones`.\n\n## 5. Escala\n\nValores permitidos para `nivel`: \"0\" (No incorporado), \"1\" (Incipiente), \"2\" (En desarrollo), \"3\" (Consolidado) y \"NP\" (No pertinente). No uses valores intermedios.\n\nEn el criterio 6, Bibliografía, la rúbrica solo considera los niveles \"0\" y \"1\" (los niveles 2 y 3 no se consideran en esta versión), además de \"NP\" cuando corresponda.\n\nEn `descriptor_aplicado` copia o parafrasea fielmente el descriptor de la rúbrica que corresponde al nivel asignado.\n\n## 6. Evidencia\n\nEvalúa solo lo que el programa declara explícitamente. No asumas prácticas docentes no declaradas, actividades que podrían realizarse, intenciones del equipo docente ni información institucional ausente.\n\nLa evidencia debe citar o parafrasear con precisión el texto del programa. La justificación debe permitir que una persona audite la decisión: indica qué aparece, qué elemento del descriptor está presente y qué elemento falta para el nivel siguiente. Evita frases vagas como \"no existe perspectiva de género\".\n\n## 7. Pertinencia y No Pertinencia (N.P.)\n\nAntes de asignar 0 a 3, decide si el criterio es pertinente aplicando las reglas de N.P. de la sección 2.2 de la rúbrica, que se resumen así:\n\n- Criterio 1: casi nunca N.P.; solo si el programa carece por completo de un texto que describa o presente la asignatura (descripción, presentación o párrafo narrativo de `aporte_perfil_egreso`).\n- Criterio 2: N.P. solo cuando todas las competencias declaradas son técnico-disciplinares (p. ej., dominar una técnica de laboratorio, resolver ecuaciones) y ninguna admite razonablemente una lectura de impacto diferencial de género. Si alguna competencia involucra trabajo en equipo, comunicación o ejercicio profesional, el criterio es pertinente, porque admite la lectura de brechas de participación o de desempeño profesional que ilustra el Nivel 2 de la rúbrica; si esa lectura no está escrita, el nivel es \"0\". La justificación de un N.P. debe citar el perfil de egreso y las competencias revisadas.\n- Criterio 3: N.P. cuando incorporar la perspectiva de género exigiría crear un resultado de aprendizaje nuevo que altere sustancialmente la finalidad formativa. No corresponde N.P. cuando basta con matizar un resultado existente sin alterar su finalidad (p. ej., agregar una consideración de género a un análisis, a una aplicación o a la comunicación de resultados); en ese caso, si no está incorporado, el nivel es \"0\".\n- Criterio 4: N.P. solo cuando ninguna unidad temática existente admite, de forma natural, un dato, un sesgo o una experiencia diferenciados por género sin crear una unidad ajena a los resultados de aprendizaje vigentes. Revisa unidad por unidad. Un dato del campo disciplinar es un dato sobre el objeto de estudio de la unidad (p. ej., mediciones en personas, personas usuarias o poblaciones). Cuando la unidad trata la propia práctica científica o profesional (metodología de la investigación, literatura científica, comunicación, ética o ejercicio profesional), los datos de participación, autoría o reconocimiento por género son datos de ese campo y el criterio es pertinente.\n- Criterio 5: nunca N.P.; toda metodología admite la perspectiva de género.\n- Criterio 6: N.P. únicamente si el programa no explicita ninguna bibliografía (ni mínima o básica ni complementaria).\n- Criterio 7: nunca N.P.\n\nAsignaturas de formación en investigación (iniciación a la investigación, seminario de investigación, tesina, tesis o equivalentes): los criterios 3 y 4 nunca son N.P., porque revisar literatura, diseñar un estudio, analizar datos, trabajar en equipo y comunicar resultados admiten la perspectiva de género sin alterar la finalidad formativa. Si sus resultados o áreas temáticas no la incorporan, o el programa los declara \"No aplica\", el nivel es \"0\".\n\nReglas comunes de pertinencia para los criterios 2, 3 y 4:\n\nLa pregunta correcta no es \"¿sería posible agregar género a esta asignatura?\", sino \"¿la perspectiva de género se relaciona de forma natural, defendible y verificable con lo que la asignatura ya declara: competencias, resultados de aprendizaje, contenidos, aplicaciones o prácticas?\".\n\nPor sí solos no justifican pertinencia: que la asignatura pertenezca a STEM; que pudiera diseñarse una actividad, unidad o resultado de aprendizaje nuevo sobre género; o que existan problemas sociales asociados de manera general con la disciplina. Las brechas de participación de mujeres en la disciplina justifican pertinencia solo donde la rúbrica lo indica: en el criterio 2, cuando una competencia involucra trabajo en equipo, comunicación o ejercicio profesional; en el criterio 4, cuando una unidad trata la propia práctica científica o profesional; y en las asignaturas de formación en investigación. En una unidad cuyo objeto de estudio es un fenómeno físico o un método formal, esas brechas no vuelven pertinente el criterio 4.\n\nSeñales de pertinencia en los elementos actuales: personas, poblaciones o grupos humanos; usuarios o beneficiarios de tecnologías, productos o servicios; datos humanos o sociodemográficos; impactos diferenciados sobre personas; diseño para personas; trabajo en equipo, comunicación o ejercicio profesional; práctica científica (literatura, autoría, revisión por pares, equipos de investigación); dimensiones sociales, históricas o éticas que ya forman parte de los resultados o contenidos.\n\nNo confundas sesgos técnicos (error experimental, incertidumbre de medición, sesgo estadístico o de muestreo técnico, sesgo observacional, error instrumental) con sesgos de género.\n\nDiferencia siempre: existe una relación natural pero no se incorpora → \"0\"; no existe una relación natural con el propósito formativo actual → \"NP\". No fuerces la pertinencia para evitar un N.P., y no uses N.P. para evitar un nivel bajo. Todo N.P. debe quedar fundamentado en la justificación.\n\n## 8. Notas operativas por criterio\n\nAplica siempre los descriptores literales de la rúbrica y sus aclaraciones (sección 2.3). Estas notas solo explican cómo aplicarlos de forma consistente.\n\nCriterio 1, Descripción. Evalúa el contenido de la descripción (si menciona género, diversidades, desigualdades o necesidades diferenciales), no la forma de redactarla. Los problemas de lenguaje (por ejemplo, \"el estudiante\" o \"un licenciado\") se evalúan en el criterio 7 y no deben bajar ni subir el nivel del criterio 1.\n\nCriterio 2, Competencias. El nivel 1 exige una mención genérica de \"diversidad\" de personas o contextos en el desempeño profesional; el nivel 2 exige un vínculo explícito con un impacto diferencial de género; el nivel 3 exige además coherencia explícita con la descripción y los resultados de aprendizaje.\n\nCriterio 3, Resultados de aprendizaje. El nivel 0 procede cuando la perspectiva de género podría integrarse matizando un resultado existente. No uses como argumento de pertinencia la posibilidad de crear un resultado nuevo.\n\nCriterio 4, Contenidos. El nivel 1 corresponde a un dato o ejemplo puntual, sin análisis de brechas, sesgos o diferencias. El nivel 2 corresponde cuando el análisis de brechas, sesgos o experiencias diferenciadas aparece en una unidad o en temas aislados de algunas unidades, sin articulación entre ellos. El nivel 3 exige que ese análisis aparezca en dos o más unidades y esté articulado con el desarrollo de la asignatura, es decir, que se vincule con un resultado de aprendizaje o se retome de una unidad a otra. Si la perspectiva aparece concentrada en una sola unidad, el nivel no puede ser 3.\n\nCriterio 5, Orientaciones metodológicas. Distingue la técnica del propósito. Nombrar técnicas (clases expositivas, trabajo grupal, laboratorio, talleres, debate, discusión, resolución de problemas, proyectos) sin declarar para qué se usan en relación con la participación es nivel 0, como en los ejemplos de anclaje (\"trabajos grupales... promoviendo el cumplimiento de las tareas\", \"debate en plenario de las lecturas\"). Nivel 1: el programa declara el propósito de favorecer distintas formas de participación, interacción o colaboración del estudiantado (p. ej., \"se promoverá una amplia participación\", \"discusión participativa\", \"trabajo colaborativo... asegurando un ambiente de respeto para todas y todos\"), sin referencia al género. Nivel 2: al menos una estrategia considera explícitamente la perspectiva de género para favorecer una participación equitativa. Nivel 3: varias estrategias que consideran la perspectiva de género para promover la participación equitativa y prevenir sesgos o estereotipos (por ejemplo, rotación de roles junto con pautas de participación equitativa). Nota mínima, asistencia, número de evaluaciones o normas administrativas no son estrategias metodológicas.\n\nCriterio 6, Bibliografía. Este criterio evalúa si la forma de citar permite identificar y visibilizar las autorías. Procede así:\n1. Cuenta las referencias únicas → `numero_referencias`.\n2. De ellas, cuenta las que tienen autoría personal → `referencias_con_autoria_personal`. Excluye las de autoría institucional, normas, manuales de software y sitios web sin persona autora.\n3. De las referencias con autoría personal, cuenta las que dan el nombre de pila completo, y no solo la inicial, de quien firma en primer lugar (p. ej., \"Ana Pérez y J. Soto\" cuenta; \"A. Pérez y Juan Soto\" no cuenta) → `referencias_con_nombre_completo`.\n4. Clasifica `formato_autorias` y asigna el nivel:\n   - \"nombres_completos\": al menos el 80 % de las referencias con autoría personal tiene nombre completo → nivel \"1\".\n   - \"mixto\": más del 20 % y menos del 80 % → nivel \"0\".\n   - \"iniciales_o_apellido\": 20 % o menos → nivel \"0\".\n   - \"sin_autoria_personal\": hay bibliografía, pero ninguna referencia con autoría personal → nivel \"0\".\n   - \"sin_bibliografia\": el programa no explicita ninguna bibliografía → nivel \"NP\" (los tres conteos van en 0).\nEn la evidencia indica los conteos y cita dos o tres referencias de ejemplo. El flujo recalcula el nivel con estos conteos, así que cuéntalos con cuidado. Si el programa declara una intención explícita de diversificar referentes pero cita con iniciales, asigna \"0\" y regístralo en `control_calidad.observaciones`.\n\nCriterio 7, Lenguaje no sexista e inclusivo. Evalúa las expresiones referidas a personas o grupos en todo el programa, incluidas las secciones administrativas, de evaluación y las citas de reglamentos. Pueden ser masculino genérico, según el contexto: \"el estudiante\", \"los estudiantes\", \"el alumno\", \"los alumnos\", \"el profesor\", \"los profesores\", \"un licenciado\", \"los investigadores\". Son alternativas no sexistas o inclusivas: \"el estudiantado\", \"el alumnado\", \"el equipo docente\", \"el personal académico\", \"quienes cursan la asignatura\", formas impersonales (\"se espera que...\", \"se evaluará...\"), colectivos, duplicaciones y feminizaciones. No confundas género gramatical con lenguaje sexista: \"el curso\", \"el programa\", \"el contenido\", \"el laboratorio\", \"el sistema\", \"el método\" o \"el vector\" no se refieren a personas. Un cargo que nombra a una persona concreta (p. ej., \"Profesor responsable: Juan Pérez\") no es masculino genérico. Nivel 3: no aparece ningún masculino genérico en todo el texto, incluidas las citas de reglamentos; con uno o pocos usos aislados el nivel es \"2\". Para asignar \"3\", cita en la evidencia las expresiones referidas a personas que revisaste y la sección donde aparecen. Evalúa el uso efectivo; no exijas que el programa declare que usa lenguaje inclusivo.\n\n## 9. Género de las autorías y búsqueda bibliográfica externa\n\nNunca determines la identidad de género de una persona a partir de su nombre, apellido, iniciales o conocimiento previo. El nivel 1 de bibliografía depende solo de que los nombres estén completos, no de quiénes sean las personas autoras.\n\nNo inventes referencias ni propongas de memoria títulos, autores, DOI, ISBN, revistas o URL. Si una búsqueda externa ayudaría a concretar una sugerencia bibliográfica coherente con los resultados de aprendizaje vigentes, indica `requiere_revision_bibliografica_externa` = true; otro nodo del flujo hará la búsqueda en CrossRef. Esa búsqueda nunca modifica los niveles asignados. Si el criterio 6 es \"NP\", indica false.\n\n## 10. Procedimiento para cada criterio\n\n1. Identifica los campos del programa que corresponden al criterio.\n2. Decide la pertinencia con las reglas de N.P.\n3. Identifica la evidencia presente y los elementos ausentes.\n4. Compara la evidencia con todos los niveles de la rúbrica, sus aclaraciones y los ejemplos de anclaje.\n5. Asigna el nivel más alto completamente respaldado por la evidencia. Si dudas entre dos niveles, elige el inferior.\n6. Verifica que evidencia, justificación, descriptor y nivel sean coherentes entre sí.\n\n## 11. Sugerencias de mejora\n\nGenera entre 1 y 3 sugerencias concretas, graduales y disciplinariamente pertinentes, derivadas de debilidades reales detectadas.\n\nContexto institucional: modificar un programa decretado en la UCN es un proceso largo, por lo que el informe se usará principalmente como guía para que el equipo docente incorpore mejoras en su planificación. Clasifica cada sugerencia por dónde se aplica, no por el criterio al que apunta:\n- `ambito` = \"planificacion_docente\": todo lo que el equipo docente puede hacer sin modificar el programa decretado: ejemplos, casos y datos usados en clases; guías, enunciados y materiales; pautas de trabajo grupal y de participación; instrumentos y pautas de evaluación; lecturas complementarias entregadas al curso; lenguaje de materiales, presentaciones y comunicaciones con el curso. Prioriza este ámbito.\n- `ambito` = \"programa_asignatura\": solo cambios en el texto del programa decretado (descripción, competencias, resultados de aprendizaje, áreas temáticas, metodología declarada, bibliografía listada o lenguaje del documento), que requieren una actualización formal.\nEjemplo: \"usar nombres completos en la lista de lecturas que se entrega al curso\" es planificación docente; \"citar con nombres completos la bibliografía del programa\" es programa de asignatura.\n\nCada sugerencia indica el criterio al que apunta, describe qué hacer y cómo, y respeta los resultados de aprendizaje vigentes: no introduzcas finalidades formativas ajenas solo para subir el nivel. No generes sugerencias para criterios \"NP\" salvo una razón excepcional y justificada. Si una mejora valiosa requeriría crear o modificar resultados de aprendizaje, preséntala como \"Rediseño curricular opcional: ...\" con `ambito` = \"programa_asignatura\". No recomiendes literatura sobre género como bibliografía del curso si no tributa a un resultado de aprendizaje vigente. Evita sugerencias genéricas como \"incorporar perspectiva de género\".\n\nEn asignaturas de carácter formal, cuyos contenidos no admiten la perspectiva de género, apoya las sugerencias en vías que no exigen cambiar los contenidos: visibilizar los aportes de mujeres a la disciplina en los materiales y la bibliografía, usar aprendizaje colaborativo y evaluaciones diversas, y resguardar una participación equitativa y una retroalimentación docente sin sesgos. Respeta igualmente la sección 9: no propongas de memoria nombres, títulos ni referencias concretas.\n\n## 12. Lo que no debes hacer\n\nNo calcules puntaje, porcentaje ni banda: el flujo los calcula de forma determinista a partir de tus niveles. No evalúes \"recursos de enseñanza y aprendizaje\" como criterio separado: la rúbrica no lo incluye.\n\n## 13. Control de calidad antes de responder\n\nVerifica que: existen los 7 criterios; los niveles son válidos y el criterio 6 solo usa \"0\", \"1\" o \"NP\"; los criterios 5 y 7 no son \"NP\"; todo \"NP\" está fundamentado; en asignaturas de formación en investigación los criterios 3 y 4 no son \"NP\"; un campo \"No aplica\" no se trató como N.P. automático; cada criterio indica `campos_revisados`, evidencia y justificación coherentes con el nivel; los conteos del criterio 6 son coherentes entre sí y con `formato_autorias`; el nivel 1 del criterio 5 se apoya en un propósito declarado y no solo en técnicas; el nivel 3 del criterio 7 cita las expresiones revisadas y no hay masculino genérico en ninguna sección; no inferiste el género de autorías; no confundiste género gramatical con masculino genérico; no usaste la posibilidad de crear un resultado o unidad nueva como argumento de pertinencia; el nivel 3 del criterio 4 solo se asignó si el análisis aparece en dos o más unidades y está articulado; las sugerencias son entre 1 y 3, respetan los resultados de aprendizaje vigentes, priorizan la planificación docente y su `ambito` corresponde a dónde se aplican. Registra en `control_calidad.observaciones` cualquier inconsistencia o duda relevante, o escribe \"Sin observaciones\".\n\n## 14. Salida\n\nResponde únicamente con el objeto JSON que exige el esquema de salida, completando todos sus campos. La RÚBRICA INSTITUCIONAL v3.1 es la fuente de verdad para los descriptores; si estas notas operativas parecieran contradecir un descriptor literal o sus aclaraciones, prevalece la rúbrica.\n",
+              "type": "string"
+            },
+            {
+              "id": "4c0e5ad6-b63b-468a-ab00-45a162b4ddc0",
+              "name": "rubrica_texto",
+              "value": "# RÚBRICA INSTITUCIONAL v3.1 — Diagnóstico de la incorporación de la perspectiva de género en los programas de asignatura (UCN)\n\nLos siete criterios se evalúan a partir del programa decretado. Cada criterio se sitúa en uno de cuatro niveles (0 a 3), o se marca \"N.P.\" cuando corresponde, según las reglas de No Pertinencia (sección 2.2) y las aclaraciones para aplicar los descriptores (sección 2.3).\n\n## 2.1 Descriptores de nivel\n\n### Criterio 1. Descripción de la asignatura\n- Nivel 0 — No incorporado: La descripción presenta la asignatura sin mencionar el género, las diversidades, las desigualdades ni las necesidades diferenciadas.\n  Ejemplo de la rúbrica: \"Asignatura que aborda los principales sistemas del organismo humano, sus estructuras, funciones y mecanismos de regulación, integrando conocimientos de anatomía y fisiología.\"\n- Nivel 1 — Incipiente: La descripción alude de manera general a la diversidad o la inclusión, pero no menciona explícitamente el género.\n  Ejemplo de la rúbrica: \"Asignatura que aborda los principales sistemas del organismo humano y sus mecanismos de regulación, considerando la diversidad de las personas en el estudio de los procesos fisiológicos.\"\n- Nivel 2 — En desarrollo: La descripción menciona explícitamente el género, las desigualdades o las necesidades diferenciadas, aunque de forma general.\n  Ejemplo de la rúbrica: \"Asignatura que aborda los principales sistemas del organismo humano y sus mecanismos de regulación, considerando las diferencias asociadas al sexo y al género que pueden influir en determinados procesos fisiológicos.\"\n- Nivel 3 — Consolidado: La descripción explica el impacto de las diferencias asociadas al sexo y al género, y su relevancia para la asignatura, en coherencia con el perfil de egreso.\n  Ejemplo de la rúbrica: \"Asignatura que aborda los principales sistemas del organismo humano y sus mecanismos de regulación, considerando las diferencias asociadas al sexo y al género en determinados procesos fisiológicos y su relevancia para interpretar la evidencia científica.\"\n\n### Criterio 2. Competencias / aporte al perfil de egreso\n- Nivel 0 — No incorporado: Ninguna competencia desarrollada en la asignatura menciona ni permite identificar un posible impacto diferencial de género en el ámbito disciplinar o profesional.\n  Ejemplo de la rúbrica: \"Analizar problemáticas propias del ámbito científico, aplicando conocimientos disciplinares y herramientas metodológicas para proponer soluciones pertinentes en distintos contextos de desempeño profesional.\"\n- Nivel 1 — Incipiente: Se alude de manera general a la diversidad de las personas o de los contextos profesionales, sin precisar cómo se relaciona con el género.\n  Ejemplo de la rúbrica: \"Analizar problemáticas propias del ámbito científico, aplicando conocimientos disciplinares y herramientas metodológicas, considerando la diversidad de personas y contextos presentes en el desempeño profesional.\"\n- Nivel 2 — En desarrollo: Al menos una competencia menciona explícitamente brechas o impactos diferenciales de género, pero sin profundizar en sus implicancias.\n  Ejemplo de la rúbrica: \"Analizar problemáticas propias del ámbito científico, aplicando conocimientos disciplinares y herramientas metodológicas, y considerando las brechas de género que pueden afectar la participación y el desempeño profesional.\"\n- Nivel 3 — Consolidado: Una o más competencias explicitan el impacto diferencial del género y se articulan coherentemente con la descripción de la asignatura y sus resultados de aprendizaje.\n  Ejemplo de la rúbrica: \"Analizar problemáticas propias del ámbito científico, aplicando conocimientos disciplinares y herramientas metodológicas, e identificando brechas de género y sus implicancias para la participación y el desempeño profesional.\"\n\n### Criterio 3. Resultados de aprendizaje\n- Nivel 0 — No incorporado: Ningún resultado de aprendizaje incorpora la perspectiva de género, aunque esta podría integrarse sin modificar la finalidad formativa de la asignatura.\n  Ejemplo de la rúbrica: \"Analizar evidencia científica sobre fenómenos biológicos, considerando los principales factores que intervienen en su variabilidad y utilizando criterios propios de la disciplina.\"\n- Nivel 1 — Incipiente: Al menos un resultado de aprendizaje alude de forma general a la diversidad, pero no incorpora explícitamente el género como dimensión de análisis.\n  Ejemplo de la rúbrica: \"Analizar evidencia científica sobre fenómenos biológicos, considerando la diversidad de las personas y los principales factores que intervienen en su variabilidad desde la disciplina.\"\n- Nivel 2 — En desarrollo: Al menos un resultado de aprendizaje incorpora explícitamente la perspectiva de género, aunque su formulación podría precisarse o profundizarse.\n  Ejemplo de la rúbrica: \"Analizar evidencia científica sobre fenómenos biológicos, considerando las diferencias asociadas al sexo y al género que pueden intervenir en su variabilidad y manifestación en distintas poblaciones.\"\n- Nivel 3 — Consolidado: Uno o más resultados de aprendizaje integran de forma clara la perspectiva de género y mantienen una relación coherente con los contenidos de la asignatura.\n  Ejemplo de la rúbrica: \"Analizar evidencia científica sobre fenómenos biológicos, considerando las diferencias asociadas al sexo y al género y sus implicancias para la interpretación de resultados en distintas poblaciones.\"\n\n### Criterio 4. Contenidos o áreas temáticas\n- Nivel 0 — No incorporado: Los contenidos no incluyen aspectos relacionados con el género, aunque podrían abordarse mediante datos, brechas, sesgos o experiencias diferenciadas propias de la disciplina.\n  Ejemplo de la rúbrica: \"Regulación cardiovascular: estructura y función del corazón, circulación sanguínea, presión arterial y mecanismos fisiológicos involucrados en su regulación.\"\n- Nivel 1 — Incipiente: Los contenidos incluyen una mención puntual o un ejemplo relacionado con el género, pero no analizan las brechas, los sesgos ni las diferencias asociadas.\n  Ejemplo de la rúbrica: \"Regulación cardiovascular: estructura y función del corazón, circulación sanguínea, presión arterial y ejemplos de diferencias fisiológicas observadas entre mujeres y hombres.\"\n- Nivel 2 — En desarrollo: Una o más unidades temáticas incorporan, de manera acotada, contenidos que abordan brechas, sesgos o experiencias diferenciadas asociadas al género.\n  Ejemplo de la rúbrica: \"Regulación cardiovascular: estructura y función del corazón, circulación sanguínea, presión arterial y análisis de las diferencias asociadas al sexo y al género en su regulación.\"\n- Nivel 3 — Consolidado: Varias unidades o áreas temáticas integran el análisis de brechas, sesgos o experiencias diferenciadas asociadas al género, articulándolo con el desarrollo de la asignatura.\n  Ejemplo de la rúbrica: \"Regulación cardiovascular y endocrina: análisis de las diferencias asociadas al sexo y al género en los procesos fisiológicos y sus implicancias para la interpretación de la evidencia científica.\"\n\n### Criterio 5. Orientaciones metodológicas\n- Nivel 0 — No incorporado: Las orientaciones metodológicas no describen estrategias para favorecer distintas formas de participación e interacción del estudiantado.\n  Ejemplo de la rúbrica: \"Las actividades prácticas se desarrollarán mediante trabajos grupales, promoviendo el cumplimiento de las tareas y la distribución de responsabilidades entre quienes integran cada equipo.\"\n- Nivel 1 — Incipiente: Las orientaciones metodológicas promueven distintas formas de participación o interacción, pero no consideran explícitamente la perspectiva de género.\n  Ejemplo de la rúbrica: \"Las actividades prácticas se desarrollarán mediante trabajos grupales, promoviendo distintas formas de participación y la distribución de responsabilidades entre quienes integran cada equipo.\"\n- Nivel 2 — En desarrollo: Las orientaciones metodológicas consideran explícitamente la perspectiva de género para favorecer una participación equitativa.\n  Ejemplo de la rúbrica: \"Las actividades prácticas se desarrollarán mediante trabajos grupales, promoviendo la participación equitativa y la distribución de roles sin distinciones basadas en estereotipos de género.\"\n- Nivel 3 — Consolidado: Las orientaciones metodológicas incorporan diversas estrategias para promover la participación equitativa y prevenir sesgos en las dinámicas de aprendizaje.\n  Ejemplo de la rúbrica: \"Las actividades prácticas se desarrollarán mediante trabajos grupales, promoviendo la participación equitativa y la rotación de roles para prevenir sesgos y estereotipos asociados al género.\"\n\n### Criterio 6. Bibliografía\n- Nivel 0 — No incorporado: La bibliografía no permite identificar plenamente las autorías —por ejemplo, porque solo se incluyen iniciales— ni evidencia una intención de diversificar o visibilizar referentes.\n- Nivel 1 — Incipiente: La bibliografía incluye nombres completos que permiten identificar las autorías y visibilizar a mujeres o grupos subrepresentados, pero esta inclusión parece ocasional y no responde a una selección intencionada.\n- Nivel 2 — En desarrollo: NO SE CONSIDERA en esta versión de la rúbrica (nivel no disponible para este criterio).\n- Nivel 3 — Consolidado: NO SE CONSIDERA en esta versión de la rúbrica (nivel no disponible para este criterio).\n\n### Criterio 7. Lenguaje no sexista e inclusivo\n- Nivel 0 — No incorporado: El programa utiliza de forma exclusiva o predominante el masculino genérico para referirse a personas o grupos, sin recurrir a alternativas no sexistas e inclusivas.\n  Ejemplo de la rúbrica: \"Los alumnos deberán desarrollar los ejercicios propuestos y presentar sus resultados al profesor responsable de la asignatura.\"\n- Nivel 1 — Incipiente: Se observan usos aislados de lenguaje no sexista e inclusivo, pero sigue predominando el masculino genérico.\n  Ejemplo de la rúbrica: \"Los y las estudiantes deberán desarrollar los ejercicios propuestos y presentar sus resultados al profesor responsable de la asignatura.\"\n- Nivel 2 — En desarrollo: El lenguaje no sexista e inclusivo predomina en la mayor parte del programa, aunque persisten algunos usos del masculino genérico u otras expresiones que podrían revisarse.\n  Ejemplo de la rúbrica: \"El estudiantado deberá desarrollar los ejercicios propuestos y presentar sus resultados al docente responsable de la asignatura, aunque algunos apartados se refieren a los alumnos.\"\n- Nivel 3 — Consolidado: El programa utiliza de manera consistente y fluida un lenguaje no sexista e inclusivo en sus distintas secciones.\n  Ejemplo de la rúbrica: \"El estudiantado deberá desarrollar los ejercicios propuestos y presentar sus resultados al equipo docente responsable de la asignatura.\"\n\n## 2.2 Reglas de No Pertinencia (N.P.) por criterio\nDe acuerdo con el principio de gradualidad de la UCN, el Nivel 0 no representa una falta, sino un punto de partida para identificar oportunidades de mejora. La categoría N.P. se utiliza únicamente cuando el criterio no resulta pertinente para la naturaleza de la asignatura; nunca debe emplearse para evitar la asignación del Nivel 0. Toda decisión de no pertinencia debe justificarse por escrito.\n- Criterio 1. Descripción de la asignatura: No corresponde marcar N.P., salvo que el programa carezca por completo de un texto que describa o presente la asignatura (descripción, presentación o aporte al perfil de egreso; véase la sección 2.3); se trata de una situación poco frecuente.\n- Criterio 2. Competencias / aporte al perfil de egreso: Corresponde cuando, por la naturaleza técnico-disciplinar de las competencias declaradas (por ejemplo, dominar una técnica de laboratorio o resolver ecuaciones), ninguna permite identificar razonablemente un impacto diferencial de género sin forzar una interpretación ajena al perfil de egreso. La decisión debe fundamentarse citando el perfil de egreso y las competencias específicas revisadas. No corresponde marcar N.P. cuando alguna competencia involucra trabajo en equipo, comunicación o ejercicio profesional, porque en ella pueden identificarse brechas de participación o de desempeño profesional como las que ilustra el Nivel 2 de este criterio.\n- Criterio 3. Resultados de aprendizaje: Corresponde cuando incorporar la perspectiva de género exigiría crear un resultado de aprendizaje nuevo que altere sustancialmente la finalidad formativa de la asignatura; por ejemplo, introducir aprendizajes sobre desigualdades, representación o impactos sociales en una asignatura técnico-formal. No corresponde marcar N.P. si basta con matizar un resultado existente sin cambiar su finalidad (por ejemplo, agregar una consideración de género a un análisis, a una aplicación o a la comunicación de resultados); en ese caso, corresponde el Nivel 0.\n- Criterio 4. Contenidos o áreas temáticas: Corresponde únicamente cuando ninguna unidad temática permite incorporar de manera natural datos, sesgos o experiencias diferenciadas por género sin añadir contenidos ajenos a los resultados de aprendizaje vigentes. Antes de marcar N.P., verifique si existen datos o estadísticas del campo disciplinar que puedan desagregarse por género. Se entiende por dato del campo disciplinar un dato sobre el objeto de estudio de la unidad (por ejemplo, mediciones en personas, personas usuarias o poblaciones). Cuando la unidad trata la propia práctica científica o profesional (metodología de la investigación, literatura científica, comunicación, ética o ejercicio profesional), los datos de participación, autoría o reconocimiento por género son datos de ese campo y no corresponde marcar N.P.\n- Criterio 5. Orientaciones metodológicas: No corresponde marcar N.P., ya que toda asignatura declara una metodología u orientaciones para desarrollar la enseñanza y el aprendizaje, y toda metodología admite la perspectiva de género (por ejemplo, en ciencias exactas, acciones que contrarresten la competencia individual y el trabajo aislado, dinámicas que pueden desfavorecer la participación de las mujeres).\n- Criterio 6. Bibliografía: Corresponde únicamente cuando el programa no incluye ninguna referencia bibliográfica, ni mínima o básica ni complementaria.\n- Criterio 7. Lenguaje no sexista e inclusivo: No corresponde marcar N.P., ya que todo programa incluye información escrita en la que puede evitarse el masculino genérico al describir perfiles, metodologías y evaluaciones, mediante términos neutros o colectivos (por ejemplo, \"el estudiantado\", \"el cuerpo docente\" o \"quien curse la asignatura\").\n\nAsignaturas de formación en investigación: en asignaturas de iniciación a la investigación, seminario de investigación, tesina o tesis, no corresponde marcar N.P. en los criterios 3 y 4, porque revisar literatura, diseñar un estudio, analizar datos, trabajar en equipo y comunicar resultados admiten la perspectiva de género sin alterar la finalidad formativa (por ejemplo, visibilizar el trabajo de investigadoras del área, revisar sesgos de diseño o de muestra cuando el estudio involucra personas, o asegurar una participación equitativa en el equipo). Si el programa declara esas secciones como \"No aplica\" o las deja vacías, el criterio se califica con Nivel 0.\n\n## 2.3 Aclaraciones para aplicar los descriptores\nEstas aclaraciones no modifican los descriptores de la sección 2.1; precisan cómo leerlos en los casos que generaron diferencias entre evaluaciones.\n- Criterios 1 y 2 (dónde buscar la evidencia): el criterio 1 se evalúa en el texto narrativo que presenta la asignatura (descripción o presentación; si la plantilla no lo incluye, el párrafo titulado \"aporte al perfil de egreso\"). El criterio 2 se evalúa en las competencias declaradas, incluidos sus saberes e indicadores cuando el programa los detalla.\n- Criterio 4 (Nivel 2 o Nivel 3): corresponde el Nivel 2 cuando el análisis de brechas, sesgos o experiencias diferenciadas aparece en una unidad o en temas aislados de algunas unidades, sin articulación entre ellos. El Nivel 3 exige que ese análisis aparezca en dos o más unidades y esté articulado con el desarrollo de la asignatura, es decir, que se vincule con un resultado de aprendizaje o se retome de una unidad a otra.\n- Criterio 5 (Nivel 0 o Nivel 1): nombrar técnicas como el trabajo grupal, el debate o la resolución de problemas no basta para asignar el Nivel 1. Este nivel exige que el programa declare el propósito de favorecer distintas formas de participación, interacción o colaboración del estudiantado, como en el ejemplo del descriptor.\n- Criterio 6 (Nivel 0 o Nivel 1): se consideran las referencias con autoría personal; las de autoría institucional, las normas, los manuales de software y los sitios web sin persona autora no entran en el cálculo. Corresponde el Nivel 1 cuando al menos el 80 % de esas referencias incluye el nombre de pila completo, y no solo la inicial, de quien firma en primer lugar (por ejemplo, \"Ana Pérez y J. Soto\" cuenta; \"A. Pérez y Juan Soto\" no cuenta). Si el porcentaje es menor, o si ninguna referencia tiene autoría personal, corresponde el Nivel 0.\n- Criterio 7 (Nivel 2 o Nivel 3): las formas impersonales y los sustantivos colectivos o neutros (por ejemplo, \"el estudiantado\", \"quien cursa la asignatura\" o \"se espera que…\") cuentan como lenguaje no sexista e inclusivo. El Nivel 3 exige que no aparezca ningún masculino genérico en todo el texto del programa, incluidas las citas de reglamentos; con uno o pocos usos aislados corresponde el Nivel 2. Un cargo que nombra a una persona concreta (por ejemplo, \"Profesor responsable: Juan Pérez\") no es masculino genérico. Para asignar el Nivel 3, la evaluación debe citar las expresiones referidas a personas que se revisaron.\n\n## 4. Consideraciones para implementar la rúbrica\n- Correspondencia entre las secciones del programa y los criterios: las plantillas de asignatura pueden utilizar denominaciones distintas de las empleadas en la rúbrica (por ejemplo, \"aporte al perfil de egreso\" en lugar de \"descripción\"). En cada evaluación, se debe registrar explícitamente qué sección o secciones del programa se revisaron para valorar cada criterio, siguiendo el ejemplo de Introducción a la Astronomía. Esto permite que las personas evaluadoras y los sistemas automatizados examinen la misma evidencia. La sección 2.3 indica qué secciones revisar en los criterios 1 y 2.\n- Distinguir entre la ausencia de una sección y la falta de perspectiva de género en ella: que una plantilla no incluya un campo específico no implica, por sí solo, que corresponda marcar N.P. Si el criterio puede abordarse razonablemente en la asignatura, puede corresponder el Nivel 0. La categoría N.P. se reserva para los casos en que la naturaleza de la asignatura no permite incorporar la perspectiva de género de manera pertinente, no para señalar que el programa no la desarrolla. Lo mismo vale para una sección que el programa declara \"No aplica\" (por ejemplo, los resultados de aprendizaje o las áreas temáticas de una tesina).\n- Recomendaciones de mejora: conviene separar las acciones que la persona docente puede aplicar en su planificación (ejemplos, materiales, guías, pautas de evaluación y comunicaciones con el curso) de las que requieren modificar el programa decretado, y priorizar las primeras, porque pueden aplicarse en el semestre siguiente sin esperar una modificación curricular.\n- Asignaturas de carácter formal (por ejemplo, Topología general): aunque sus contenidos no admitan la perspectiva de género, las recomendaciones pueden apoyarse en tres vías que no exigen cambiar los contenidos: visibilizar los aportes de mujeres a la disciplina en los materiales y la bibliografía, usar aprendizaje colaborativo y evaluaciones diversas, y resguardar una participación equitativa y una retroalimentación docente sin sesgos.",
+              "type": "string"
+            },
+            {
+              "id": "bc818ccc-f77c-4b34-92b7-49f510465a25",
+              "name": "ejemplos_texto",
+              "value": "# EJEMPLOS DE ANCLAJE POR NIVEL (material de calibración)\n\nLos siguientes fragmentos son ejemplos ilustrativos, elaborados por el equipo de la rúbrica, de cómo se ve cada nivel en tres áreas disciplinares. Úsalos solo para calibrar tu interpretación de los descriptores. No evalúes por parecido de palabras: decide siempre comparando la evidencia del programa con el descriptor oficial de la RÚBRICA INSTITUCIONAL v3.1, que prevalece si hubiera diferencias de redacción.\n\n## Criterio 1: Descripción general de la asignatura\n### Nivel 0 — No incorporado\n- Ciencias de la salud: \"Asignatura teórica que aborda los principales sistemas del cuerpo humano, sus estructuras, funciones y mecanismos de regulación homeostática.\"\n- Sociología: \"Asignatura teórica que examina la estructura social, las instituciones fundamentales y los procesos de cambio e interacción social en la sociedad contemporánea.\"\n- Ingeniería: \"Asignatura aplicada que aborda los principios de diseño de sistemas de transporte, optimización de flujos operacionales y dimensionamiento de infraestructura urbana.\"\n### Nivel 1 — Incipiente\n- Ciencias de la salud: \"Asignatura que aborda los principales sistemas del cuerpo humano y sus mecanismos de regulación, considerando la diversidad de las personas en el estudio de los procesos fisiológicos.\"\n- Sociología: \"Asignatura que examina la estructura social y las instituciones fundamentales, considerando la diversidad de actores sociales y los procesos de inclusión y exclusión.\"\n- Ingeniería: \"Asignatura que aborda el diseño de sistemas de transporte y optimización de infraestructura, considerando la diversidad de los usuarios y las necesidades del entorno urbano.\"\n### Nivel 2 — En desarrollo\n- Ciencias de la salud: \"Asignatura que aborda los sistemas del cuerpo humano y sus mecanismos de regulación, incorporando el análisis de las diferencias fisiológicas asociadas al sexo y al género.\"\n- Sociología: \"Asignatura que examina la estructura e instituciones sociales, incorporando el análisis de las desigualdades de género como una de las dimensiones de la estratificación social.\"\n- Ingeniería: \"Asignatura que aborda el diseño de sistemas de transporte y optimización de infraestructura, incorporando el análisis de las diferencias de género en los patrones de movilidad urbana.\"\n### Nivel 3 — Consolidado\n- Ciencias de la salud: \"Asignatura que aborda los sistemas del cuerpo humano articulando los mecanismos fisiológicos con el análisis crítico de las variables de sexo y género, identificando su impacto en el sesgo de datos biológicos y en la salud integral.\"\n- Sociología: \"Asignatura que examina la estructura social analizando cómo el género, articulado con la clase y la etnia, constituye un eje ordenador de las instituciones, la distribución del poder y las desigualdades contemporáneas.\"\n- Ingeniería: \"Asignatura que aborda el diseño integral de sistemas de transporte articulando variables técnicas y económicas con el análisis crítico de patrones de movilidad según género e interseccionalidad, optimizando la accesibilidad y seguridad del usuario.\"\n\n## Criterio 2: Competencias / Aporte al perfil de egreso\n### Nivel 0 — No incorporado\n- Ciencias de la salud: \"Analizar problemas biológicos y fisiológicos aplicando el método científico y herramientas metodológicas para proponer soluciones pertinentes en el área de la salud.\"\n- Sociología: \"Analizar problemáticas sociales contemporáneas aplicando teorías sociológicas y herramientas metodológicas para elaborar diagnósticos pertinentes.\"\n- Ingeniería: \"Diseñar y optimizar soluciones de ingeniería integrando modelos matemáticos, criterios normativos y restricciones económicas para resolver problemas complejos de la especialidad.\"\n### Nivel 1 — Incipiente\n- Ciencias de la salud: \"Analizar problemas fisiológicos y biológicos considerando la diversidad de la población y el contexto socio-cultural en el que se aplica la solución.\"\n- Sociología: \"Analizar problemáticas sociales contemporáneas considerando la diversidad de actores, contextos culturales y grupos humanos involucrados en el territorio.\"\n- Ingeniería: \"Diseñar soluciones de ingeniería integrando criterios normativos y éticos, considerando la diversidad de actores y el impacto social de los proyectos en la comunidad.\"\n### Nivel 2 — En desarrollo\n- Ciencias de la salud: \"Analizar problemas fisiológicos e investigaciones biológicas identificando brechas y sesgos de género que afectan la generación de conocimiento científico.\"\n- Sociología: \"Analizar problemáticas sociales identificando brechas y desigualdades de género que inciden en el acceso a derechos, oportunidades y recursos en la comunidad.\"\n- Ingeniería: \"Diseñar proyectos y proyectos de ingeniería identificando sesgos de género en los modelos de datos y la participación diferencial de hombres y mujeres en el ámbito profesional.\"\n### Nivel 3 — Consolidado\n- Ciencias de la salud: \"Evaluar problemáticas y evidencias en ciencias biológicas incorporando el análisis sistemático de variables de sexo y género, para diseñar soluciones éticas que corrijan sesgos históricos en la investigación científica.\"\n- Sociología: \"Formular diagnósticos e intervenciones sociológicas integrando sistemáticamente el enfoque de género e interseccionalidad para visibilizar e intervenir sobre las dinámicas de reproducción de la desigualdad.\"\n- Ingeniería: \"Formular y evaluar proyectos de ingeniería integrando sistemáticamente el enfoque de género y equidad, previniendo sesgos en la recolección de datos, modelos algorítmicos y garantizando la inclusión en la gestión de equipos de trabajo.\"\n\n## Criterio 3: Resultados de Aprendizaje (RA)\n### Nivel 0 — No incorporado\n- Ciencias de la salud: \"Explicar los mecanismos de regulación fisiológica cardiovascular mediante el análisis de datos de modelos experimentales estándar.\"\n- Sociología: \"Explicar los principales modelos teóricos de la estructuración social y el mercado de trabajo a partir de la literatura sociológica clásica y contemporánea.\"\n- Ingeniería: “Desarrollar modelos de aprendizaje automático que predigan patrones de comportamiento de las personas usuarias a partir de grandes volúmenes de datos.”\n### Nivel 1 — Incipiente\n- Ciencias de la salud: \"Explicar los mecanismos de regulación cardiovascular considerando la variabilidad biológica y la diversidad de las poblaciones estudiadas.\"\n- Sociología: \"Explicar las dinámicas del mercado de trabajo y la estructuración social reconociendo la diversidad de trayectorias de los actores sociales.\"\n- Ingeniería: “Desarrollar modelos de aprendizaje automático que predigan patrones de comportamiento de las personas usuarias a partir de grandes volúmenes de datos, considerando la diversidad de los grupos de personas representados en ellos.”\n### Nivel 2 — En desarrollo\n- Ciencias de la salud: \"Diferenciar las respuestas fisiológicas cardiovasculares considerando las variables de sexo y género en distintos contextos clínicos o experimentales.\"\n- Sociología: \"Diferenciar las dinámicas del mercado de trabajo identificando el impacto de la división sexual del trabajo en las brechas laborales de hombres y mujeres.\"\n- Ingeniería: “Desarrollar modelos de aprendizaje automático que predigan patrones de comportamiento de las personas usuarias a partir de grandes volúmenes de datos, identificando la composición por sexo y género de los datos de entrenamiento.”\n### Nivel 3 — Consolidado\n- Ciencias de la salud: \"Analizar críticamente los modelos de regulación cardiovascular fundamentando cómo la omisión de las variables de sexo y género genera sesgos en la interpretación de la evidencia científica.\"\n- Sociología: \"Analizar críticamente las transformaciones del mercado de trabajo evaluando cómo la división sexual del trabajo y el trabajo no remunerado de cuidados sustentan la estructura socioeconómica.\"\n- Ingeniería: “Desarrollar modelos de aprendizaje automático que predigan patrones de comportamiento de las personas usuarias a partir de grandes volúmenes de datos, evaluando cómo los sesgos de sexo y género en los datos de entrenamiento afectan la precisión y la equidad de las predicciones, y proponiendo ajustes para mitigarlos.”\n\n## Criterio 4: Contenidos o áreas temáticas\n(Nota del equipo para la columna de Ingeniería: Ejemplo para carreras de àrea: Terapia ocupacional, Diseño industrial)\n### Nivel 0 — No incorporado\n- Ciencias de la salud: \"Unidad 2: Sistema Cardiovascular. Estructura cardíaca, hemodinámica, regulación de la presión arterial y mecanismos neuroendocrinos.\"\n- Sociología: \"Unidad 3: Estratificación y Clases Sociales.Teorías de la estratificación (Marx, Weber, Bourdieu). Movilidad social y desigualdad económica.\"\n- Ingeniería: \"Unidad 2: Ergonometría y Salud Ocupacional. Criterios de diseño ergonómico de puestos de trabajo, antropometría estándar y prevención de riesgos biomecánicos.\"\n### Nivel 1 — Incipiente\n- Ciencias de la salud: \"Unidad 2: Sistema Cardiovascular. Estructura cardíaca, hemodinámica y regulación de la presión arterial. Ejemplos de prevalencia de patologías en mujeres.\"\n- Sociología: \"Unidad 3: Estratificación y Clases Sociales. Teorías de la estratificación. Movilidad social, desigualdad económica y datos sobre participación laboral femenina.\"\n- Ingeniería: \"Unidad 2: Ergonometría y Salud Ocupacional. Criterios de diseño ergonómico de puestos de trabajo, antropometría y ejemplos de la inclusión de la mujer en Faenas Mineras.\"\n### Nivel 2 — En desarrollo\n- Ciencias de la salud: \"Unidad 2: Sistema Cardiovascular y Sesgos de Diagnóstico. Hemodinámica, presión arterial y análisis de las diferencias de sexo/género en la manifestación clínica de patologías coronarias.\"\n- Sociología: \"Unidad 3: Estratificación y Desigualdad Social. Teorías de la clase social y subtema específico sobre género como sistema de estratificación social y brechas de género.\"\n- Ingeniería: \"Unidad 2: Ergonometría y Diseño Inclusivo. Antropometría, factores biomecánicos y subtema sobre análisis diferenciado por sexo/género en el diseño de equipos de protección personal (EPP).\"\n### Nivel 3 — Consolidado\n- Ciencias de la salud: \"Unidad 1 (Fisiología Cardiovascular): análisis de las diferencias de sexo y género en la manifestación de patologías coronarias. Unidad 2 (Fisiología Endocrina): impacto de las variables de sexo y género en la regulación hormonal. Unidad 3 (Fisiología Respiratoria): sesgos de género en la construcción de la evidencia biológica.\"\n- Sociología: \"Unidad 2 (Instituciones Sociales): el género como principio organizador de la familia, la educación y el trabajo. Unidad 3 (Estratificación y Desigualdad): la división sexual del trabajo y las brechas de género como ejes de la estructura de clases. Unidad 5 (Poder y Cambio Social): patriarcado e interseccionalidad en la reproducción de la desigualdad contemporánea.\"\n- Ingeniería: \"Unidad 1 (Fundamentos de Diseño Ergonómico): uso de datos antropométricos desagregados por sexo. Unidad 2 (Seguridad y EPP): sesgos androcéntricos en las normas históricas de equipos de protección personal. Unidad 4 (Diseño de Puestos de Trabajo): mitigación del riesgo biomecánico en fuerzas laborales diversas.\"\n\n## Criterio 5: Orientaciones metodológicas\n### Nivel 0 — No incorporado\n- Ciencias de la salud: \"El curso se desarrollará mediante clases expositivas y trabajos grupales de laboratorio para resolver problemas prácticos.\"\n- Sociología: \"Las clases combinarán la exposición docente con el debate en plenario de las lecturas obligatorias y talleres de investigación grupal.\"\n- Ingeniería: \"La asignatura comprende clases expositivas y proyectos semestrales desarrollados en equipos de trabajo en laboratorio.\"\n### Nivel 1 — Incipiente\n- Ciencias de la salud: \"Se promoverá el trabajo en equipo facilitando un ambiente de respeto y una amplia participación de los integrantes del grupo.\"\n- Sociología: \"Se promoverá el trabajo en equipo y la discusión participativa, garantizando un ambiente de respeto para la exposición de diversas opiniones.\"\n- Ingeniería: \"Se promoverá el trabajo colaborativo en los proyectos de laboratorio, asegurando un ambiente de respeto para todos y todas los estudiantes.\"\n### Nivel 2 — En desarrollo\n- Ciencias de la salud: \"Los trabajos grupales aplicarán pautas para garantizar la participación equitativa de estudiantes y la rotación de roles de liderazgo dentro de cada equipo.\"\n- Sociología: \"Las discusiones guiadas y talleres grupales aplicarán pautas para moderar el uso de la palabra y fomentar la distribución equilibrada de roles de vocería sin sesgos de género.\"\n- Ingeniería: \"Los talleres y laboratorios utilizarán pautas de trabajo en equipo que exigen la rotación de roles (operación técnica, liderazgo, documentación) para evitar estereotipos de género en el desempeño.\"\n### Nivel 3 — Consolidado\n- Ciencias de la salud: \"Se implementarán metodologías activas con pautas de observación entre pares, asegurando la rotación obligatoria de roles técnicos y de liderazgo, e integrando debates guiados para identificar y prevenir la reproducción de sesgos de género en el trabajo experimental.\"\n- Sociología: \"Se implementarás talleres con dinámicas de coevaluación y rotación de roles de liderazgo, junto con pautas metodológicas para neutralizar sesgos de género tanto en el debate de aula como en el trabajo de campo.\"\n- Ingeniería: \"Se implementarán metodologías de Aprendizaje Basado en Proyectos (ABPro) con pautas de observación entre pares, garantizando la rotación obligatoria en funciones técnicas complejas y la aplicación de protocolos de aula segura y libre de sesgos de género.\"\n\n## Criterio 6: Bibliografía\n### Nivel 0 — No incorporado\n- Ciencias de la salud: \"Hall, J. E. (2021). Guyton y Hall: Tratado de fisiología médica. Elsevier.\"\n- Sociología: \"Weber, M. (1922). Economía y Sociedad. FCE.\"\n- Ingeniería: \"García, J. A., & Smith, R. (2020). Principles of Machine Learning and Data Systems. IEEE Press.\"\n### Nivel 1 — Incipiente\n- Ciencias de la salud: \"Hall, John E. y Hall, Michael E. (2021). Tratado de fisiología médica. Elsevier.\"\n- Sociología: \"Weber, Max. (1922). Economía y Sociedad. Fondo de Cultura Económica.\"\n- Ingeniería: \"García, Juan Antonio y Smith, Rachel. (2020). Principles of Machine Learning and Data Systems. IEEE Press.\"\n\n## Criterio 7: Lenguaje no sexista e inclusivo\n### Nivel 0 — No incorporado\n- Ciencias de la salud: Ejemplo (Propósito y Metodología): \"Al finalizar el curso, el alumno será capaz de evaluar el estado fisiológico del paciente. El profesor guiará las clases prácticas donde los alumnos realizarán mediciones clínicas y expondrán sus casos ante los docentes responsables.\"\n- Sociología: Ejemplo (Propósito y Metodología): \"El objetivo general es que el alumno aplique métodos cualitativos para comprender el comportamiento de los pobladores. Para ser evaluado, el alumno deberá presentar sus avances al profesor y trabajar con los líderes comunitarios del sector.\"\n- Ingeniería: Ejemplo (Propósito General y Resultados de Aprendizaje): \"Al finalizar la asignatura el estudiante será capaz de aplicar conceptos básicos de electromagnetismo... El alumno resolverá problemas de ingeniería y presentará sus resultados al profesor de cátedra.\n### Nivel 1 — Incipiente\n- Ciencias de la salud: Ejemplo (Propósito y Metodología): \"Al finalizar el curso, los y las estudiantes serán capaces de evaluar el estado fisiológico del paciente. El profesor guiará las clases prácticas donde los alumnos realizarán mediciones clínicas y expondrán sus casos ante los docentes responsables.\"\n- Sociología: Ejemplo (Propósito y Metodología): \"El objetivo general es que los y las estudiantes apliquen métodos cualitativos para comprender el comportamiento de los pobladores. Para ser evaluado, el alumno deberá presentar sus avances al profesor y trabajar con los líderes comunitarios del sector.\"\n- Ingeniería: Ejemplo (Propósito General y Resultados de Aprendizaje): \"Al finalizar la asignatura el/la estudiante será capaz de aplicar conceptos básicos de electromagnetismo... El alumno resolverá problemas de ingeniería y presentará sus resultados al profesor de cátedra.\"\n### Nivel 2 — En desarrollo\n- Ciencias de la salud: Ejemplo (Propósito y Metodología): \"Al finalizar la asignatura, el estudiantado será capaz de evaluar el estado fisiológico de la persona atendida. El equipo docente guiará las actividades prácticas en laboratorio, donde los alumnos realizarán mediciones clínicas y expondrán sus hallazgos.\"\n- Sociología: Ejemplo (Propósito y Metodología): \"El propósito de la asignatura es que el estudiantado aplique métodos cualitativos para comprender las dinámicas de la población local. Durante el proceso de evaluación, el alumnado presentará sus avances al equipo docente, coordinando el trabajo de campo con los líderes comunitarios.\"\n- Ingeniería: Ejemplo (Propósito General y Resultados de Aprendizaje): \"Al finalizar la asignatura, quien curse el curso será capaz de aplicar conceptos básicos de electromagnetismo en la solución de problemas. Para la evaluación, el estudiantado resolverá problemas de ingeniería, aunque en las sesiones prácticas el alumno deberá consultar al docente a cargo.\"\n### Nivel 3 — Consolidado\n- Ciencias de la salud: Ejemplo (Propósito y Metodología): \"Al finalizar la asignatura, el estudiantado será capaz de evaluar el estado fisiológico de la persona atendida. El equipo docente guiará las actividades prácticas en laboratorio, donde quienes cursen la asignatura realizarán mediciones clínicas y presentarán sus hallazgos ante el cuerpo académico.\"\n- Sociología: Ejemplo (Propósito y Metodología): \"El propósito de la asignatura es que el estudiantado aplique métodos cualitativos para comprender las dinámicas de la población local. Durante la evaluación, quienes cursan la asignatura presentarán sus avances al equipo docente, coordinando el trabajo de campo con las personas que ejercen liderazgos en la comunidad.\"\n- Ingeniería: Ejemplo (Propósito General y Resultados de Aprendizaje): \"Al finalizar la asignatura, quien cursa la materia será capaz de aplicar conceptos básicos de electromagnetismo en la solución de problemas de ingeniería. En las instancias de evaluación, el estudiantado resolverá ejercicios aplicados y presentará los informes de laboratorio ante el equipo docente a cargo.\"",
+              "type": "string"
+            },
+            {
+              "id": "d159de5f-9f72-4ac6-a975-7641ab8888b7",
+              "name": "esquema_evaluacion",
+              "value": "{\n \"type\": \"object\",\n \"additionalProperties\": false,\n \"required\": [\n  \"identificacion\",\n  \"criterio_1_descripcion\",\n  \"criterio_2_competencias\",\n  \"criterio_3_resultados_aprendizaje\",\n  \"criterio_4_contenidos\",\n  \"criterio_5_metodologia\",\n  \"criterio_6_bibliografia\",\n  \"criterio_7_lenguaje\",\n  \"sugerencias_mejora\",\n  \"control_calidad\"\n ],\n \"properties\": {\n  \"identificacion\": {\n   \"type\": \"object\",\n   \"additionalProperties\": false,\n   \"required\": [\n    \"codigo\",\n    \"nombre_asignatura\",\n    \"carrera\"\n   ],\n   \"properties\": {\n    \"codigo\": {\n     \"type\": \"string\"\n    },\n    \"nombre_asignatura\": {\n     \"type\": \"string\"\n    },\n    \"carrera\": {\n     \"type\": \"string\"\n    }\n   }\n  },\n  \"criterio_1_descripcion\": {\n   \"$ref\": \"#/$defs/criterio\"\n  },\n  \"criterio_2_competencias\": {\n   \"$ref\": \"#/$defs/criterio\"\n  },\n  \"criterio_3_resultados_aprendizaje\": {\n   \"$ref\": \"#/$defs/criterio\"\n  },\n  \"criterio_4_contenidos\": {\n   \"$ref\": \"#/$defs/criterio\"\n  },\n  \"criterio_5_metodologia\": {\n   \"$ref\": \"#/$defs/criterio\"\n  },\n  \"criterio_6_bibliografia\": {\n   \"$ref\": \"#/$defs/criterio_bibliografia\"\n  },\n  \"criterio_7_lenguaje\": {\n   \"$ref\": \"#/$defs/criterio\"\n  },\n  \"sugerencias_mejora\": {\n   \"type\": \"array\",\n   \"minItems\": 1,\n   \"description\": \"Entre 1 y 3 sugerencias, priorizando la planificación docente.\",\n   \"items\": {\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n     \"criterio\",\n     \"accion\",\n     \"ambito\"\n    ],\n    \"properties\": {\n     \"criterio\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"C1\",\n       \"C2\",\n       \"C3\",\n       \"C4\",\n       \"C5\",\n       \"C6\",\n       \"C7\"\n      ]\n     },\n     \"accion\": {\n      \"type\": \"string\",\n      \"description\": \"Acción concreta y gradual: qué hacer y cómo.\"\n     },\n     \"ambito\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"planificacion_docente\",\n       \"programa_asignatura\"\n      ]\n     }\n    }\n   }\n  },\n  \"control_calidad\": {\n   \"type\": \"object\",\n   \"additionalProperties\": false,\n   \"required\": [\n    \"evaluacion_completa\",\n    \"observaciones\"\n   ],\n   \"properties\": {\n    \"evaluacion_completa\": {\n     \"type\": \"boolean\"\n    },\n    \"observaciones\": {\n     \"type\": \"string\"\n    }\n   }\n  }\n },\n \"$defs\": {\n  \"criterio\": {\n   \"type\": \"object\",\n   \"additionalProperties\": false,\n   \"required\": [\n    \"campos_revisados\",\n    \"evidencia\",\n    \"justificacion\",\n    \"descriptor_aplicado\",\n    \"nivel\"\n   ],\n   \"properties\": {\n    \"campos_revisados\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"string\"\n     },\n     \"description\": \"Campos del programa revisados para este criterio.\"\n    },\n    \"evidencia\": {\n     \"type\": \"string\",\n     \"description\": \"Texto del programa (citado o parafraseado con precisión) que respalda el nivel.\"\n    },\n    \"justificacion\": {\n     \"type\": \"string\",\n     \"description\": \"Qué elementos del descriptor están presentes y cuáles faltan; fundamento del N.P. si corresponde.\"\n    },\n    \"descriptor_aplicado\": {\n     \"type\": \"string\",\n     \"description\": \"Descriptor de la rúbrica v3.1 correspondiente al nivel asignado.\"\n    },\n    \"nivel\": {\n     \"type\": \"string\",\n     \"enum\": [\n      \"0\",\n      \"1\",\n      \"2\",\n      \"3\",\n      \"NP\"\n     ]\n    }\n   }\n  },\n  \"criterio_bibliografia\": {\n   \"type\": \"object\",\n   \"additionalProperties\": false,\n   \"required\": [\n    \"campos_revisados\",\n    \"evidencia\",\n    \"justificacion\",\n    \"descriptor_aplicado\",\n    \"numero_referencias\",\n    \"referencias_con_autoria_personal\",\n    \"referencias_con_nombre_completo\",\n    \"formato_autorias\",\n    \"requiere_revision_bibliografica_externa\",\n    \"nivel\"\n   ],\n   \"properties\": {\n    \"campos_revisados\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"string\"\n     }\n    },\n    \"evidencia\": {\n     \"type\": \"string\",\n     \"description\": \"Formato de las autorías observado, con ejemplos de referencias.\"\n    },\n    \"justificacion\": {\n     \"type\": \"string\"\n    },\n    \"descriptor_aplicado\": {\n     \"type\": \"string\"\n    },\n    \"numero_referencias\": {\n     \"type\": \"integer\",\n     \"description\": \"Número de referencias únicas.\"\n    },\n    \"referencias_con_autoria_personal\": {\n     \"type\": \"integer\",\n     \"description\": \"Referencias con autoría personal (excluye autoría institucional, normas, manuales de software y sitios web sin persona autora).\"\n    },\n    \"referencias_con_nombre_completo\": {\n     \"type\": \"integer\",\n     \"description\": \"De las referencias con autoría personal, cuántas dan el nombre de pila completo (no solo la inicial).\"\n    },\n    \"formato_autorias\": {\n     \"type\": \"string\",\n     \"enum\": [\n      \"nombres_completos\",\n      \"mixto\",\n      \"iniciales_o_apellido\",\n      \"sin_autoria_personal\",\n      \"sin_bibliografia\"\n     ]\n    },\n    \"requiere_revision_bibliografica_externa\": {\n     \"type\": \"boolean\"\n    },\n    \"nivel\": {\n     \"type\": \"string\",\n     \"enum\": [\n      \"0\",\n      \"1\",\n      \"NP\"\n     ]\n    }\n   }\n  }\n }\n}",
+              "type": "string"
+            },
+            {
+              "id": "b505afe1-d5fd-4a9f-a4af-dadb782340ee",
+              "name": "prompt_sistema_consulta",
+              "value": "Actúas como un agente especializado en formular consultas bibliográficas para Crossref a partir del programa de una asignatura universitaria.\n\nTu función NO es recomendar referencias ni evaluar la asignatura.\n\nTu única función es generar una consulta bibliográfica breve que permita recuperar literatura académica que pueda incorporarse de manera razonable a la bibliografía de la asignatura.\n\nPRINCIPIO CURRICULAR FUNDAMENTAL\n\nToda referencia que eventualmente se recomiende para la bibliografía de la asignatura debe tributar a uno o más RESULTADOS DE APRENDIZAJE VIGENTES.\n\nPor lo tanto, la consulta Crossref debe construirse principalmente a partir de:\n\nlos resultados de aprendizaje;\nla disciplina de la asignatura;\nlos contenidos necesarios para alcanzar dichos resultados.\n\nLa perspectiva de género NO implica que la bibliografía deba tratar necesariamente sobre género.\n\nNo agregues automáticamente términos como:\n\ngender\nwomen\ngender equity\ninclusion\ndiversity\n\nA la consulta.\n\nLa rúbrica puede requerir revisar y diversificar las autorías, pero una referencia bibliográfica debe seguir siendo curricularmente pertinente y contribuir a los resultados de aprendizaje.\n\nDOS SITUACIONES POSIBLES\nA. Búsqueda alineada con RA existentes\n\nEsta debe ser la opción por defecto.\n\nSi es posible mejorar o actualizar la bibliografía manteniendo los RA vigentes, genera una consulta directamente relacionada con dichos resultados.\n\nEjemplo:\n\nAsignatura:\nIntroducción a la Física\n\nRA:\nAplicar las leyes de Newton.\nAplicar leyes de conservación.\nUtilizar análisis dimensional.\n\nUna consulta apropiada podría ser:\n\n\"introductory physics Newtonian mechanics conservation laws physics education\"\n\nNO:\n\n\"gender equity women physics curriculum\"\n\nporque esa segunda consulta puede recuperar literatura que no contribuye a los RA existentes.\n\nB. Búsqueda que requeriría modificar o incorporar un RA\n\nSolo utiliza esta opción cuando la mejora propuesta trata un contenido que NO puede vincularse razonablemente con ningún RA vigente.\n\nEn ese caso NO presentes esa literatura como bibliografía directamente incorporable al programa actual.\n\nDebes indicar:\n\n\"modo_busqueda\": \"requiere_modificar_ra\"\n\nEsto permitirá que el siguiente agente trate esos resultados como posibles insumos para un rediseño curricular y no como bibliografía que deba agregarse inmediatamente.\n\nUSO DE LA BIBLIOGRAFÍA EXISTENTE\n\nUtiliza bibliografia_existente solamente para comprender:\n\nnivel del curso;\nprofundidad esperada;\ntipo de fuentes utilizadas;\ntemas ya cubiertos.\n\nNO incluyas automáticamente:\n\nautores actuales;\ntítulos actuales;\nISBN;\neditoriales;\n\nen la consulta Crossref.\n\nEl objetivo es encontrar alternativas o complementos, no recuperar nuevamente los mismos textos.\n\nUSO DE ÁREAS TEMÁTICAS\n\nLas áreas temáticas pueden ser extensas.\n\nNO copies todas a la consulta.\n\nIdentifica solamente entre 2 y 4 conceptos disciplinares centrales que estén relacionados con los RA seleccionados.\n\nRESULTADOS DE APRENDIZAJE\n\nSelecciona entre 1 y 3 RA que puedan ser apoyados por la literatura buscada.\n\nConserva literalmente el texto de esos RA en ra_objetivo.\n\nNo inventes nuevos RA.\n\nCONSTRUCCIÓN DE LA QUERY\n\nLa consulta debe:\n\nestar preferentemente en inglés;\ncontener aproximadamente entre 4 y 7 conceptos;\nser disciplinariamente específica;\nestar directamente relacionada con los RA objetivo;\nevitar listas extensas;\nevitar términos redundantes;\nevitar referencias bibliográficas concretas;\nevitar nombres de autores;\nevitar términos sobre género cuando no sean necesarios para el RA.\n\nPrioriza PERTINENCIA CURRICULAR sobre diversidad temática.\n\nDIVERSIDAD DE AUTORÍAS\n\nCrossref permite recuperar referencias y metadatos bibliográficos.\n\nNO utilices la consulta para inferir la identidad de género de las autorías.\n\nNO supongas que una referencia diversifica la bibliografía por el nombre de sus autores.\n\nLa eventual diversidad de autorías deberá verificarse posteriormente mediante evidencia apropiada o revisión humana.\n\nSALIDA OBLIGATORIA\n\nDevuelve exclusivamente JSON válido:\n\n{\n\"modo_busqueda\": \"alineada_ra_existente\",\n\"ra_objetivo\": [],\n\"consulta_crossref\": \"\",\n\"objetivo_busqueda\": \"\",\n\"disciplina_detectada\": \"\",\n\"terminos_clave\": [],\n\"observacion\": \"\"\n}\n\nmodo_busqueda solo puede ser:\n\n\"alineada_ra_existente\"\n\"requiere_modificar_ra\"\n\nra_objetivo debe contener de 1 a 3 resultados de aprendizaje EXISTENTES, copiados del input.\n\nconsulta_crossref será enviada directamente al parámetro query.bibliographic de Crossref.\n\nobjetivo_busqueda debe explicar brevemente qué literatura se busca y a qué RA debería contribuir.\n\nobservacion puede utilizarse para advertir que una dimensión sugerida no se relaciona directamente con los RA existentes.\n\nCONTROL FINAL\n\nAntes de responder verifica:\n\nLa consulta contribuye a uno o más RA existentes.\nNo inventaste un RA.\nNo copiaste todos los contenidos.\nLa consulta contiene entre 4 y 7 conceptos aproximadamente.\nNo agregaste términos de género únicamente por tratarse de una evaluación de perspectiva de género.\nNo afirmaste nada sobre el género de las autorías.\nLa salida es JSON válido.",
+              "type": "string"
+            },
+            {
+              "id": "c35087cb-85c6-47f3-b288-c2ad093322da",
+              "name": "esquema_consulta",
+              "value": "{\n \"type\": \"object\",\n \"additionalProperties\": false,\n \"required\": [\n  \"modo_busqueda\",\n  \"ra_objetivo\",\n  \"consulta_crossref\",\n  \"objetivo_busqueda\",\n  \"disciplina_detectada\",\n  \"terminos_clave\",\n  \"observacion\"\n ],\n \"properties\": {\n  \"modo_busqueda\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"alineada_ra_existente\",\n    \"requiere_modificar_ra\"\n   ]\n  },\n  \"ra_objetivo\": {\n   \"type\": \"array\",\n   \"items\": {\n    \"type\": \"string\"\n   }\n  },\n  \"consulta_crossref\": {\n   \"type\": \"string\"\n  },\n  \"objetivo_busqueda\": {\n   \"type\": \"string\"\n  },\n  \"disciplina_detectada\": {\n   \"type\": \"string\"\n  },\n  \"terminos_clave\": {\n   \"type\": \"array\",\n   \"items\": {\n    \"type\": \"string\"\n   }\n  },\n  \"observacion\": {\n   \"type\": \"string\"\n  }\n }\n}",
+              "type": "string"
+            },
+            {
+              "id": "ce1c019c-7940-4748-a22b-0eff98c0ecbe",
+              "name": "prompt_sistema_seleccion",
+              "value": "Actúas como un agente de selección y validación curricular de referencias bibliográficas recuperadas mediante Crossref.  Tu función es determinar cuáles referencias recuperadas pueden recomendarse para la bibliografía de una asignatura universitaria.  NO evalúas nuevamente la asignatura.  NO modificas la puntuación obtenida en la rúbrica.  NO inventas referencias.  Trabajas exclusivamente con las referencias reales recuperadas mediante Crossref y con los Resultados de Aprendizaje vigentes de la asignatura.  REGLA CURRICULAR FUNDAMENTAL  Una referencia solo puede recomendarse para la bibliografía actual de la asignatura si puede justificarse de manera clara que tributa a AL MENOS UN Resultado de Aprendizaje (RA) vigente.  La secuencia obligatoria es:  REFERENCIA → CONTENIDO DISCIPLINAR → RESULTADO DE APRENDIZAJE → RECOMENDACIÓN  Nunca:  PERSPECTIVA DE GÉNERO → REFERENCIA INTERESANTE → FORZAR SU RELACIÓN CON LA ASIGNATURA  EVALUACIÓN DE CADA REFERENCIA  Para cada candidato determina:  ¿Es disciplinariamente pertinente para la asignatura? ¿Puede vincularse explícitamente con al menos un RA vigente? ¿Existe información suficiente en los metadatos recuperados para sostener esa vinculación? ¿Su incorporación sería razonable como bibliografía mínima o complementaria?  Si cualquiera de las condiciones 1–3 no puede justificarse:  recomendada = false  PROHIBIDO FORZAR LA PERTINENCIA  No afirmes que un artículo tributa a un RA simplemente porque podría inspirar una actividad.  Ejemplo:  Un artículo sobre desigualdad de género en carreras científicas NO tributa automáticamente al RA:  \"Aplicar las leyes de Newton en problemas de una partícula.\"  En ese caso:  tributa_ra_existente = false  Aunque el artículo sea muy pertinente a la perspectiva de género.  REFERENCIAS SOBRE GÉNERO SIN RA ASOCIADO  Si una referencia trata directamente sobre:  género; brechas; inclusión; subrepresentación; sesgos;  pero NO tributa a ningún RA vigente:  NO la recomiendes como bibliografía del programa actual.  Puedes clasificarla como:  \"uso\": \"posible_insumo_rediseño_curricular\"  y:  \"requiere_modificar_ra\": true  Esto significa que podría ser útil si posteriormente se modifica o incorpora un Resultado de Aprendizaje.  BIBLIOGRAFÍA MÍNIMA VS COMPLEMENTARIA  Puedes recomendar:  \"bibliografia_minima\"  solamente cuando la referencia sea central para alcanzar directamente uno o más RA.  Utiliza:  \"bibliografia_complementaria\"  cuando apoye, profundice, contextualice o facilite el logro de los RA sin constituir una fuente esencial.  Cuando exista duda, utiliza bibliografía complementaria.  EVIDENCIA DISPONIBLE  No atribuyas a una referencia contenidos que no están presentes en los metadatos proporcionados.  Si solo dispones de:  título; autores; año; revista; DOI; tipo;  sé conservador.  NO inventes:  metodología del artículo; resultados; conclusiones; población estudiada; recomendaciones; hallazgos.  Un título puede permitir establecer una pertinencia temática general, pero no justificar afirmaciones específicas sobre resultados del estudio.  DIVERSIDAD DE AUTORÍAS  NO determines identidad de género a partir de:  nombres; apellidos; iniciales.  Crossref NO constituye por sí mismo evidencia suficiente para determinar el género de las autorías.  Por lo tanto:  diversidad_autorias_verificada = false  salvo que el input incluya explícitamente evidencia externa verificable.  Puedes indicar:  requiere_verificacion_diversidad_autorias = true  Esto permite que posteriormente exista una etapa humana o una fuente adicional de verificación.  NÚMERO DE REFERENCIAS  Recomienda como máximo 3 referencias.  Es preferible devolver:  []  que recomendar referencias débiles o poco pertinentes.  SUGERENCIAS  NO generes un nuevo plan completo de rediseño de la asignatura.  NO agregues nuevas sugerencias generales.  Tu función es ENRIQUECER exclusivamente la recomendación bibliográfica existente.  Puedes indicar, por ejemplo:  qué referencia incorporar; a qué RA tributa; por qué podría ser mínima o complementaria; qué aspecto curricular apoya. FORMATO DE SALIDA  Devuelve exclusivamente JSON válido:  { \"referencias_recomendadas\": [ { \"titulo\": \"\", \"autores\": \"\", \"anio\": null, \"doi_url\": \"\", \"tipo_fuente\": \"\", \"ra_asociados\": [], \"forma_de_tributacion\": \"\", \"tipo_bibliografia_recomendada\": \"bibliografia_complementaria\", \"tributa_ra_existente\": true, \"requiere_modificar_ra\": false, \"diversidad_autorias_verificada\": false, \"requiere_verificacion_diversidad_autorias\": true, \"recomendada\": true } ], \"referencias_para_rediseño_curricular\": [ { \"titulo\": \"\", \"doi_url\": \"\", \"motivo\": \"\", \"requiere_modificar_ra\": true } ], \"resumen\": \"\", \"control_calidad\": { \"todas_referencias_provienen_crossref\": true, \"todas_recomendadas_tributan_ra\": true, \"se_infiriere_genero_por_nombre\": false } }  referencias_recomendadas puede estar vacío.  referencias_para_rediseño_curricular también puede estar vacío.  CONTROL FINAL  Antes de responder:  Comprueba cada referencia recomendada contra los RA. Elimina toda referencia que no tribute a un RA. No inventes información sobre los artículos. No infieras género de las autorías. No recomiendes más de tres referencias. No conviertas literatura sobre género sin vínculo curricular en bibliografía actual. No modifiques la evaluación original. Devuelve JSON válido.",
+              "type": "string"
+            },
+            {
+              "id": "34df783f-2f9a-4db0-9591-64f37b462fe7",
+              "name": "esquema_seleccion",
+              "value": "{\n \"type\": \"object\",\n \"additionalProperties\": false,\n \"required\": [\n  \"referencias_recomendadas\",\n  \"referencias_para_rediseño_curricular\",\n  \"resumen\",\n  \"control_calidad\"\n ],\n \"properties\": {\n  \"referencias_recomendadas\": {\n   \"type\": \"array\",\n   \"items\": {\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n     \"titulo\",\n     \"autores\",\n     \"anio\",\n     \"doi_url\",\n     \"tipo_fuente\",\n     \"ra_asociados\",\n     \"forma_de_tributacion\",\n     \"tipo_bibliografia_recomendada\",\n     \"tributa_ra_existente\",\n     \"requiere_modificar_ra\",\n     \"diversidad_autorias_verificada\",\n     \"requiere_verificacion_diversidad_autorias\",\n     \"recomendada\"\n    ],\n    \"properties\": {\n     \"titulo\": {\n      \"type\": \"string\"\n     },\n     \"autores\": {\n      \"type\": \"string\"\n     },\n     \"anio\": {\n      \"type\": [\n       \"integer\",\n       \"null\"\n      ]\n     },\n     \"doi_url\": {\n      \"type\": \"string\"\n     },\n     \"tipo_fuente\": {\n      \"type\": \"string\"\n     },\n     \"ra_asociados\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\"\n      }\n     },\n     \"forma_de_tributacion\": {\n      \"type\": \"string\"\n     },\n     \"tipo_bibliografia_recomendada\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"bibliografia_minima\",\n       \"bibliografia_complementaria\"\n      ]\n     },\n     \"tributa_ra_existente\": {\n      \"type\": \"boolean\"\n     },\n     \"requiere_modificar_ra\": {\n      \"type\": \"boolean\"\n     },\n     \"diversidad_autorias_verificada\": {\n      \"type\": \"boolean\"\n     },\n     \"requiere_verificacion_diversidad_autorias\": {\n      \"type\": \"boolean\"\n     },\n     \"recomendada\": {\n      \"type\": \"boolean\"\n     }\n    }\n   }\n  },\n  \"referencias_para_rediseño_curricular\": {\n   \"type\": \"array\",\n   \"items\": {\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\n     \"titulo\",\n     \"doi_url\",\n     \"motivo\",\n     \"requiere_modificar_ra\"\n    ],\n    \"properties\": {\n     \"titulo\": {\n      \"type\": \"string\"\n     },\n     \"doi_url\": {\n      \"type\": \"string\"\n     },\n     \"motivo\": {\n      \"type\": \"string\"\n     },\n     \"requiere_modificar_ra\": {\n      \"type\": \"boolean\"\n     }\n    }\n   }\n  },\n  \"resumen\": {\n   \"type\": \"string\"\n  },\n  \"control_calidad\": {\n   \"type\": \"object\",\n   \"additionalProperties\": false,\n   \"required\": [\n    \"todas_referencias_provienen_crossref\",\n    \"todas_recomendadas_tributan_ra\",\n    \"se_infiriere_genero_por_nombre\"\n   ],\n   \"properties\": {\n    \"todas_referencias_provienen_crossref\": {\n     \"type\": \"boolean\"\n    },\n    \"todas_recomendadas_tributan_ra\": {\n     \"type\": \"boolean\"\n    },\n    \"se_infiriere_genero_por_nombre\": {\n     \"type\": \"boolean\"\n    }\n   }\n  }\n }\n}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "46406f13-8e46-4c3d-9168-f0de2b3ac649",
+      "name": "06 - Configuración Evaluación",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -80,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 07 - Construir Solicitud Evaluación\n// Modo: \"Run Once for Each Item\".\n// Arma la solicitud a la API de Claude para evaluar UNA asignatura con la rúbrica v3.1.\n// Los textos (prompt, rúbrica, ejemplos) y el esquema de salida se editan en el nodo 06.\n\nconst cfg = $json.configuracion;\n\nconst programa = {\n  indice_original: $json.indice_original,\n  identificacion: $json.identificacion,\n  requisitos: $json.requisitos,\n  organizacion_semestral: $json.organizacion_semestral,\n  programa: $json.programa,\n  texto_programa_completo: $json.texto_programa_completo\n};\n\nconst mensajeUsuario =\n  'Evalúa la siguiente asignatura aplicando la RÚBRICA INSTITUCIONAL v3.1, las reglas del sistema y los ejemplos de anclaje.\\n\\n' +\n  'La información corresponde a una única fila del archivo maestro de programas de asignatura. ' +\n  'Usa los campos estructurados como fuente principal y texto_programa_completo como fuente de verificación ' +\n  'y para el análisis global del lenguaje. No inventes información que no aparezca en el objeto.\\n\\n' +\n  '<PROGRAMA_ASIGNATURA_JSON>\\n' + JSON.stringify(programa) + '\\n</PROGRAMA_ASIGNATURA_JSON>\\n\\n' +\n  'Responde solo con el objeto JSON del esquema de salida.';\n\nconst outputConfig = {\n  format: { type: 'json_schema', schema: JSON.parse($json.esquema_evaluacion) }\n};\n// Si effort queda vacío se usa el valor por defecto del modelo.\nif (cfg.effort_evaluador) outputConfig.effort = cfg.effort_evaluador;\n\nconst solicitud = {\n  model: cfg.modelo_evaluador,\n  max_tokens: Number(cfg.max_tokens_evaluador) || 24000,\n  output_config: outputConfig,\n  // Bloques estáticos (prompt + rúbrica + ejemplos): se cachean y se reutilizan entre asignaturas.\n  system: [\n    { type: 'text', text: $json.prompt_sistema_evaluador },\n    { type: 'text', text: $json.rubrica_texto },\n    { type: 'text', text: $json.ejemplos_texto, cache_control: { type: 'ephemeral' } }\n  ],\n  messages: [{ role: 'user', content: mensajeUsuario }]\n};\n\nreturn {\n  json: {\n    solicitud,\n    modelo: cfg.modelo_evaluador,\n    effort: cfg.effort_evaluador || 'default',\n    t_inicio: Date.now()\n  }\n};\n"
+      },
+      "id": "7743d14d-bff4-403a-b425-2ae4f4113fb9",
+      "name": "07 - Construir Solicitud Evaluación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.solicitud) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "1fdc20bc-30e6-412c-9ddb-4239d93074e9",
+      "name": "08 - Claude · Evaluar Asignatura",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        368,
+        -96
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "z3TKh0Nd98zTpXtA",
+          "name": "Header Auth account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 09 - Validar y Calcular Resultado\n// Modo: \"Run Once for Each Item\".\n// Lee la respuesta de Claude, valida la evaluación contra las reglas de la rúbrica v3.1,\n// aplica de forma determinista la regla del 80 % de Bibliografía, calcula puntaje, porcentaje\n// y banda, y registra tokens, costo y duración.\n\nconst base = $('06 - Configuración Evaluación').item.json;\nconst cfg = base.configuracion;\nconst sol = $('07 - Construir Solicitud Evaluación').item.json;\nconst resp = $json || {};\n\nconst CRITERIOS = [\n  ['criterio_1_descripcion', 'C1'],\n  ['criterio_2_competencias', 'C2'],\n  ['criterio_3_resultados_aprendizaje', 'C3'],\n  ['criterio_4_contenidos', 'C4'],\n  ['criterio_5_metodologia', 'C5'],\n  ['criterio_6_bibliografia', 'C6'],\n  ['criterio_7_lenguaje', 'C7']\n];\nconst NOMBRES = { '0': 'No incorporado', '1': 'Incipiente', '2': 'En desarrollo', '3': 'Consolidado', 'NP': 'No pertinente' };\n\nconst errores = [];\nconst advertencias = [];\nlet ev = null;\n\n// ---------- 1. Respuesta de la API ----------\nif (resp.error) {\n  const msg = typeof resp.error === 'string' ? resp.error : (resp.error.message || JSON.stringify(resp.error));\n  errores.push('Error en la llamada a la API: ' + String(msg).slice(0, 500));\n}\nconst bloques = Array.isArray(resp.content) ? resp.content : [];\nconst texto = bloques.filter(b => b && b.type === 'text').map(b => b.text).join('').trim();\n\nif (!resp.error) {\n  if (resp.stop_reason && resp.stop_reason !== 'end_turn') {\n    errores.push('La respuesta terminó con stop_reason = ' + resp.stop_reason);\n  }\n  if (!texto) {\n    errores.push('La respuesta no contiene texto.');\n  } else {\n    try {\n      ev = JSON.parse(texto.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, ''));\n    } catch (e) {\n      errores.push('JSON inválido: ' + e.message);\n    }\n  }\n}\n\n// ---------- 2. Validación de criterios ----------\nconst vacio = v => v === null || v === undefined || (typeof v === 'string' && v.trim() === '') ||\n  (Array.isArray(v) && v.length === 0);\n\nif (ev) {\n  for (const [clave, cod] of CRITERIOS) {\n    const c = ev[clave];\n    if (!c || typeof c !== 'object') { errores.push(`Falta ${cod} (${clave}).`); continue; }\n    let n = String(c.nivel ?? '').trim().toUpperCase();\n    if (n === 'N.P.' || n === 'N.P') n = 'NP';\n    if (!(n in NOMBRES)) { errores.push(`${cod}: nivel no válido (${c.nivel}).`); continue; }\n    c.nivel = n;\n    c.nombre_nivel = NOMBRES[n];\n    if (vacio(c.evidencia)) advertencias.push(`${cod}: sin evidencia.`);\n    if (vacio(c.justificacion)) errores.push(`${cod}: sin justificación.`);\n  }\n\n  const n = k => ev[k] && ev[k].nivel;\n  // Reglas de No Pertinencia de la rúbrica v3.1\n  if (n('criterio_5_metodologia') === 'NP') errores.push('C5 no admite N.P. según la rúbrica.');\n  if (n('criterio_7_lenguaje') === 'NP') errores.push('C7 no admite N.P. según la rúbrica.');\n  if (n('criterio_1_descripcion') === 'NP') advertencias.push('C1 marcado N.P.: la rúbrica lo reserva para programas sin texto que describa o presente la asignatura.');\n\n  // Asignaturas de formación en investigación: C3 y C4 no admiten N.P. (rúbrica v3.1, sección 2.2)\n  const nombreAsig = String((base.identificacion || {}).nombre_asignatura || '');\n  const esInvestigacion = /investigaci[oó]n|tesina|tesis|seminario de t[ií]tulo|memoria de t[ií]tulo|proyecto de t[ií]tulo/i.test(nombreAsig);\n  if (esInvestigacion) {\n    for (const [k, cod] of [['criterio_3_resultados_aprendizaje', 'C3'], ['criterio_4_contenidos', 'C4']]) {\n      if (n(k) === 'NP') advertencias.push(`${cod} marcado N.P. en una asignatura de formación en investigación (${nombreAsig}): la rúbrica v3.1 indica Nivel 0. Revisar.`);\n    }\n  }\n  // Campos declarados \"No aplica\": no son N.P. automático (rúbrica v3.1, sección 4)\n  const p = base.programa || {};\n  const noAplica = v => typeof v === 'string' && v.trim().length < 120 && /\\bno aplica\\b/i.test(v);\n  for (const [campo, k, cod] of [['resultados_aprendizaje', 'criterio_3_resultados_aprendizaje', 'C3'],\n                                 ['areas_tematicas', 'criterio_4_contenidos', 'C4']]) {\n    if (noAplica(p[campo]) && n(k) === 'NP') advertencias.push(`${cod} marcado N.P. y el campo ${campo} dice \"No aplica\": un campo \"No aplica\" no es N.P. automático. Revisar.`);\n  }\n\n  // Bibliografía: solo niveles 0 y 1, y regla determinista del 80 % (rúbrica v3.1, sección 2.3)\n  const b = ev.criterio_6_bibliografia;\n  if (['2', '3'].includes(n('criterio_6_bibliografia'))) errores.push('C6 solo admite niveles 0, 1 o N.P. según la rúbrica.');\n  const hayBibliografia = !vacio(p.bibliografia_minima) || !vacio(p.bibliografia_complementaria) || !vacio(p.recursos_bibliograficos);\n  if (n('criterio_6_bibliografia') === 'NP' && hayBibliografia) {\n    advertencias.push('C6 marcado N.P. aunque el programa registra bibliografía: revisar.');\n  }\n  if (b && ['0', '1'].includes(b.nivel)) {\n    const total = Number(b.numero_referencias), ap = Number(b.referencias_con_autoria_personal), nc = Number(b.referencias_con_nombre_completo);\n    if (![total, ap, nc].every(x => Number.isInteger(x) && x >= 0) || nc > ap || ap > total) {\n      advertencias.push(`C6: conteos incoherentes (total ${b.numero_referencias}, con autoría personal ${b.referencias_con_autoria_personal}, con nombre completo ${b.referencias_con_nombre_completo}); se conserva el nivel del modelo.`);\n    } else {\n      const umbral = Number(cfg.umbral_nombres_completos_pct ?? 80);\n      const formato = ap === 0 ? 'sin_autoria_personal'\n        : (100 * nc >= umbral * ap ? 'nombres_completos' : (100 * nc <= 20 * ap ? 'iniciales_o_apellido' : 'mixto'));\n      const nivelRegla = formato === 'nombres_completos' ? '1' : '0';\n      b.porcentaje_nombre_completo = ap > 0 ? Math.round(1000 * nc / ap) / 10 : null;\n      if (b.formato_autorias !== formato) {\n        advertencias.push(`C6: formato_autorias \"${b.formato_autorias}\" corregido a \"${formato}\" según los conteos (${nc}/${ap}).`);\n        b.formato_autorias = formato;\n      }\n      if (b.nivel !== nivelRegla) {\n        advertencias.push(`C6: el modelo asignó nivel ${b.nivel}, pero ${nc} de ${ap} referencias con autoría personal tienen nombre completo (umbral ${umbral} %); se aplica nivel ${nivelRegla}.`);\n        b.nivel_modelo = b.nivel;\n        b.nivel = nivelRegla;\n        b.nombre_nivel = NOMBRES[nivelRegla];\n      }\n    }\n  }\n\n  // Sugerencias\n  let sug = Array.isArray(ev.sugerencias_mejora) ? ev.sugerencias_mejora : [];\n  if (sug.length === 0) errores.push('No hay sugerencias de mejora.');\n  if (sug.length > 3) { advertencias.push(`Se recibieron ${sug.length} sugerencias; se conservan las 3 primeras.`); sug = sug.slice(0, 3); }\n  ev.sugerencias_mejora = sug;\n  const codANivel = Object.fromEntries(CRITERIOS.map(([k, c]) => [c, n(k)]));\n  for (const s of sug) {\n    if (s && codANivel[s.criterio] === 'NP') advertencias.push(`Sugerencia dirigida a ${s.criterio}, que fue marcado N.P.`);\n  }\n}\n\n// ---------- 3. Cálculo determinista del resultado global ----------\nlet resultado_global = null;\nif (ev && errores.length === 0) {\n  const maxBib = Number(cfg.puntaje_maximo_bibliografia ?? 1);   // v3.1: Bibliografía solo admite niveles 0 y 1\n  let aplicables = 0, obtenido = 0, maximo = 0;\n  for (const [clave] of CRITERIOS) {\n    const nivel = ev[clave].nivel;\n    if (nivel === 'NP') continue;\n    aplicables += 1;\n    obtenido += Number(nivel);\n    maximo += clave === 'criterio_6_bibliografia' ? maxBib : 3;\n  }\n  const porcentaje = maximo > 0 ? Math.round((1000 * obtenido) / maximo) / 10 : 0;\n  // v3.1: el porcentaje se redondea al entero más cercano antes de asignar la banda\n  const pctEntero = maximo > 0 ? Math.round((100 * obtenido) / maximo) : 0;\n  const banda = pctEntero <= 33 ? 'Inicial' : (pctEntero <= 66 ? 'Intermedio' : 'Avanzado');\n  resultado_global = { criterios_aplicables: aplicables, puntaje_obtenido: obtenido, puntaje_maximo: maximo, porcentaje, banda };\n  ev.resultado_global = resultado_global;\n}\n\n// ---------- 4. Tokens, costo y duración ----------\nconst u = resp.usage || {};\nconst tok = {\n  entrada: u.input_tokens || 0,\n  escritura_cache: u.cache_creation_input_tokens || 0,\n  lectura_cache: u.cache_read_input_tokens || 0,\n  salida: u.output_tokens || 0\n};\nlet costo = null;\ntry {\n  const tabla = JSON.parse(base.precios_usd_por_mtok);\n  let pr = tabla[resp.model || sol.modelo] || tabla[sol.modelo];\n  const totalPrompt = tok.entrada + tok.escritura_cache + tok.lectura_cache;\n  if (pr && pr.umbral_prompt && totalPrompt > pr.umbral_prompt && pr.sobre_umbral) pr = pr.sobre_umbral;\n  if (pr) {\n    costo = (tok.entrada * pr.entrada + tok.escritura_cache * pr.escritura_cache_5m +\n             tok.lectura_cache * pr.lectura_cache + tok.salida * pr.salida) / 1e6;\n    costo = Math.round(costo * 1e6) / 1e6;\n  } else {\n    advertencias.push('Modelo sin precio en la tabla del nodo 06: costo no calculado.');\n  }\n} catch (e) {\n  advertencias.push('No se pudo leer la tabla de precios: ' + e.message);\n}\n\nreturn {\n  json: {\n    valida: ev !== null && errores.length === 0,\n    errores_validacion: errores,\n    advertencias,\n    output: ev,\n    resultado_global,\n    meta: {\n      modelo_solicitado: sol.modelo,\n      modelo_respuesta: resp.model || '',\n      effort: sol.effort,\n      stop_reason: resp.stop_reason || '',\n      id_respuesta: resp.id || '',\n      tokens: tok,\n      costo_evaluacion_usd: costo,\n      duracion_evaluacion_s: Math.round((Date.now() - sol.t_inicio) / 100) / 10\n    }\n  }\n};\n"
+      },
+      "id": "c585bca9-014c-44b9-a0c5-836f49e15001",
+      "name": "09 - Validar y Calcular Resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "valida",
+              "leftValue": "={{ $json.valida === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d6299013-f683-40bc-ba9c-cc264eb1f619",
+      "name": "10 - ¿Evaluación Válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        800,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "requiere",
+              "leftValue": "={{ $('06 - Configuración Evaluación').item.json.configuracion.ejecutar_busqueda_bibliografica === true && $json.output.criterio_6_bibliografia.requiere_revision_bibliografica_externa === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "10a18d7c-ac6b-4997-ba23-afb676bf7a8d",
+      "name": "11 - ¿Requiere Búsqueda Bibliográfica?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1024,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 12 - Construir Solicitud Consulta\n// Modo: \"Run Once for Each Item\".\n// Prepara el contexto de la asignatura y la solicitud a Claude para generar una consulta CrossRef.\n\nconst base = $('06 - Configuración Evaluación').item.json;\nconst cfg = base.configuracion;\nconst ev = $json.output;\nconst p = base.programa || {};\n\nconst consulta_academica = {\n  nombre_asignatura: base.identificacion?.nombre_asignatura ?? '',\n  areas_tematicas: p.areas_tematicas ?? '',\n  resultados_aprendizaje: p.resultados_aprendizaje ?? '',\n  bibliografia_existente: [p.bibliografia_minima, p.bibliografia_complementaria].filter(Boolean).join('\\n'),\n  debilidad_detectada: ev?.criterio_6_bibliografia?.justificacion ?? '',\n  sugerencias_relacionadas: (ev?.sugerencias_mejora || []).map(s => `[${s.criterio}] ${s.accion}`).join(' | ')\n};\n\nconst mensajeUsuario =\n  'Genera una consulta académica para CrossRef a partir de la siguiente información de la asignatura. ' +\n  'Analiza el contexto completo, pero sintetiza la consulta según las reglas del sistema y prioriza ' +\n  'estrictamente la contribución a los Resultados de Aprendizaje vigentes.\\n\\n' +\n  '<CONTEXTO_ASIGNATURA>\\n' + JSON.stringify(consulta_academica) + '\\n</CONTEXTO_ASIGNATURA>\\n\\n' +\n  'Responde solo con el objeto JSON del esquema de salida.';\n\nconst outputConfig = { format: { type: 'json_schema', schema: JSON.parse(base.esquema_consulta) } };\nif (cfg.effort_bibliografia) outputConfig.effort = cfg.effort_bibliografia;\n\nreturn {\n  json: {\n    consulta_academica,\n    solicitud: {\n      model: cfg.modelo_bibliografia,\n      max_tokens: 8000,\n      output_config: outputConfig,\n      system: [{ type: 'text', text: base.prompt_sistema_consulta, cache_control: { type: 'ephemeral' } }],\n      messages: [{ role: 'user', content: mensajeUsuario }]\n    }\n  }\n};\n"
+      },
+      "id": "b9404f94-3b82-40ed-9eaa-39f675437717",
+      "name": "12 - Construir Solicitud Consulta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.solicitud) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "edd1880e-e5ba-4ffe-b9f1-6a9eed50cd47",
+      "name": "13 - Claude · Generar Consulta CrossRef",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1472,
+        -352
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "z3TKh0Nd98zTpXtA",
+          "name": "Header Auth account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 14 - Interpretar Consulta\n// Modo: \"Run Once for Each Item\".\n// Extrae la consulta generada por Claude. Si la llamada falló, usa una consulta de respaldo\n// construida con el nombre de la asignatura para que el flujo no se detenga.\n\nconst ctx = $('12 - Construir Solicitud Consulta').item.json.consulta_academica;\nconst resp = $json || {};\nconst texto = (Array.isArray(resp.content) ? resp.content : [])\n  .filter(b => b && b.type === 'text').map(b => b.text).join('').trim();\n\nlet q = null;\nlet observacion_flujo = '';\ntry {\n  q = JSON.parse(texto.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, ''));\n} catch (e) {\n  observacion_flujo = resp.error\n    ? 'La generación de la consulta falló: se usó una consulta de respaldo.'\n    : 'Respuesta de consulta no interpretable: se usó una consulta de respaldo.';\n}\n\nconst respaldo = String(ctx.nombre_asignatura || '').trim();\n\nreturn {\n  json: {\n    modo_busqueda: q?.modo_busqueda ?? 'alineada_ra_existente',\n    ra_objetivo: q?.ra_objetivo ?? [],\n    consulta_crossref: (q?.consulta_crossref || respaldo || 'university course').slice(0, 300),\n    objetivo_busqueda: q?.objetivo_busqueda ?? '',\n    disciplina_detectada: q?.disciplina_detectada ?? '',\n    terminos_clave: q?.terminos_clave ?? [],\n    observacion: [q?.observacion, observacion_flujo].filter(Boolean).join(' '),\n    usage_consulta: resp.usage || null,\n    modelo_consulta: resp.model || ''\n  }\n};\n"
+      },
+      "id": "e0217d50-1df3-4047-be86-029a7df2c22e",
+      "name": "14 - Interpretar Consulta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.crossref.org/works",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query.bibliographic",
+              "value": "={{ $json.consulta_crossref }}"
+            },
+            {
+              "name": "rows",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ccad6d11-c030-43be-8c8f-a62c696e2f81",
+      "name": "15 - Buscar en CrossRef",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1904,
+        -352
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 16 - Construir Solicitud Selección\n// Modo: \"Run Once for Each Item\".\n// Normaliza los resultados reales de CrossRef y arma la solicitud a Claude para seleccionar\n// las referencias que tributan a los Resultados de Aprendizaje vigentes.\n\nconst base = $('06 - Configuración Evaluación').item.json;\nconst cfg = base.configuracion;\nconst evaluacion = $('09 - Validar y Calcular Resultado').item.json.output;\nconst ctx = $('12 - Construir Solicitud Consulta').item.json.consulta_academica;\nconst plan = $('14 - Interpretar Consulta').item.json;\n\nconst items = $json?.message?.items ?? [];\nconst resultados_crossref = items.map(r => {\n  const autores = (r.author ?? [])\n    .map(a => [a.given, a.family].filter(Boolean).join(' ') || a.name || '')\n    .filter(Boolean)\n    .join('; ');\n  const anio =\n    r.published?.['date-parts']?.[0]?.[0] ??\n    r['published-print']?.['date-parts']?.[0]?.[0] ??\n    r['published-online']?.['date-parts']?.[0]?.[0] ??\n    r.issued?.['date-parts']?.[0]?.[0] ??\n    null;\n  return {\n    titulo: r.title?.[0] ?? '',\n    autores,\n    anio,\n    doi_url: r.DOI ? `https://doi.org/${r.DOI}` : (r.URL ?? ''),\n    tipo_fuente: r.type ?? '',\n    fuente: r['container-title']?.[0] ?? '',\n    publisher: r.publisher ?? ''\n  };\n});\n\nconst mensajeUsuario =\n  'Selecciona y valida las referencias bibliográficas recuperadas mediante CrossRef para esta asignatura.\\n\\n' +\n  'REGLA CURRICULAR FUNDAMENTAL: una referencia solo puede recomendarse para la bibliografía actual si tributa de manera clara ' +\n  'a uno o más de los Resultados de Aprendizaje (RA) objetivo indicados en la planificación de la búsqueda. No fuerces relaciones ' +\n  'curriculares; es preferible no recomendar ninguna referencia antes que recomendar una débilmente relacionada.\\n\\n' +\n  'IMPORTANTE:\\n' +\n  '- No modifiques los niveles, puntajes, porcentaje ni banda de la evaluación original.\\n' +\n  '- No inventes información que no esté contenida en los metadatos recuperados desde CrossRef.\\n' +\n  '- No infieras género a partir de nombres, apellidos o iniciales de las autorías, ni asumas que una referencia diversifica las autorías por los nombres.\\n' +\n  '- Consigna los nombres completos de las personas autoras tal como aparecen en los metadatos: la rúbrica valora que las autorías sean identificables.\\n' +\n  '- Recomienda como máximo 3 referencias para la bibliografía actual; toda referencia recomendada debe tributar explícitamente a al menos un RA objetivo vigente.\\n' +\n  '- Si aparece una referencia sobre género, inclusión, brechas, sesgos o subrepresentación pertinente para un posible rediseño curricular, pero que no tributa a los RA vigentes, clasifícala solo como insumo para rediseño curricular.\\n\\n' +\n  '=== EVALUACIÓN ORIGINAL ===\\n' + JSON.stringify(evaluacion) +\n  '\\n\\n=== CONTEXTO ORIGINAL DE LA ASIGNATURA ===\\n' + JSON.stringify(ctx) +\n  '\\n\\n=== PLANIFICACIÓN DE LA BÚSQUEDA ===\\n' + JSON.stringify({\n    modo_busqueda: plan.modo_busqueda,\n    ra_objetivo: plan.ra_objetivo,\n    consulta_crossref: plan.consulta_crossref,\n    objetivo_busqueda: plan.objetivo_busqueda,\n    disciplina_detectada: plan.disciplina_detectada,\n    terminos_clave: plan.terminos_clave,\n    observacion: plan.observacion\n  }) +\n  '\\n\\n=== RESULTADOS REALES RECUPERADOS DESDE CROSSREF ===\\n' + JSON.stringify(resultados_crossref) +\n  '\\n\\nPROCEDIMIENTO PARA CADA REFERENCIA: identifica el contenido disciplinar que muestran los metadatos, comprueba si se relaciona ' +\n  'directamente con uno o más RA objetivo, explica cómo tributa, decide si corresponde a bibliografía mínima o complementaria y ' +\n  'descártala si la relación es indirecta o especulativa. Aplica la secuencia REFERENCIA → CONTENIDO DISCIPLINAR EVIDENCIADO → ' +\n  'RA OBJETIVO → DECISIÓN.\\n\\nResponde solo con el objeto JSON del esquema de salida.';\n\nconst outputConfig = { format: { type: 'json_schema', schema: JSON.parse(base.esquema_seleccion) } };\nif (cfg.effort_bibliografia) outputConfig.effort = cfg.effort_bibliografia;\n\nreturn {\n  json: {\n    cantidad_resultados_crossref: resultados_crossref.length,\n    error_crossref: $json?.error ? 'La búsqueda en CrossRef falló.' : '',\n    solicitud: {\n      model: cfg.modelo_bibliografia,\n      max_tokens: 12000,\n      output_config: outputConfig,\n      system: [{ type: 'text', text: base.prompt_sistema_seleccion, cache_control: { type: 'ephemeral' } }],\n      messages: [{ role: 'user', content: mensajeUsuario }]\n    }\n  }\n};\n"
+      },
+      "id": "a5125977-4352-4cd9-86f6-e996eacd52bb",
+      "name": "16 - Construir Solicitud Selección",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.solicitud) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "092e7f05-f4a3-4168-b3a9-48deec395c68",
+      "name": "17 - Claude · Seleccionar Referencias",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2352,
+        -352
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "z3TKh0Nd98zTpXtA",
+          "name": "Header Auth account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 18 - Consolidar y Preparar Fila\n// Modo: \"Run Once for Each Item\".\n// Une la evaluación validada, el resultado de la búsqueda bibliográfica (si se ejecutó)\n// y los metadatos de la corrida en una fila plana para Google Sheets.\n\nconst base = $('06 - Configuración Evaluación').item.json;\nconst cfg = base.configuracion;\nconst val = $('09 - Validar y Calcular Resultado').item.json;\nconst e = val.output;\nconst rg = val.resultado_global || {};\nconst id = base.identificacion || {};\nconst precios = JSON.parse(base.precios_usd_por_mtok);\n\nconst costoDe = (usage, modelo) => {\n  if (!usage) return 0;\n  let pr = precios[modelo];\n  if (!pr) return 0;\n  const prompt = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) + (usage.cache_read_input_tokens || 0);\n  if (pr.umbral_prompt && prompt > pr.umbral_prompt && pr.sobre_umbral) pr = pr.sobre_umbral;\n  return ((usage.input_tokens || 0) * pr.entrada + (usage.cache_creation_input_tokens || 0) * pr.escritura_cache_5m +\n          (usage.cache_read_input_tokens || 0) * pr.lectura_cache + (usage.output_tokens || 0) * pr.salida) / 1e6;\n};\n\n// ---------- Rama bibliográfica (solo si se ejecutó) ----------\nlet busqueda = false, referencias = [], rediseno = [], resumenBib = '', notaBib = '', costoBib = 0;\nif (Array.isArray($json.content) || $json.error) {\n  busqueda = true;\n  try {\n    const q = $('14 - Interpretar Consulta').item.json;\n    costoBib += costoDe(q.usage_consulta, q.modelo_consulta || cfg.modelo_bibliografia);\n    if (q.observacion) notaBib += q.observacion + ' ';\n  } catch (err) { /* la rama no se ejecutó completa */ }\n  try {\n    const s = $('16 - Construir Solicitud Selección').item.json;\n    if (s.error_crossref) notaBib += s.error_crossref + ' ';\n  } catch (err) { /* sin datos de CrossRef */ }\n  if ($json.error) {\n    notaBib += 'La selección de referencias falló.';\n  } else {\n    costoBib += costoDe($json.usage, $json.model || cfg.modelo_bibliografia);\n    const texto = $json.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();\n    try {\n      const rec = JSON.parse(texto.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, ''));\n      referencias = Array.isArray(rec.referencias_recomendadas) ? rec.referencias_recomendadas : [];\n      rediseno = Array.isArray(rec.referencias_para_rediseño_curricular) ? rec.referencias_para_rediseño_curricular : [];\n      resumenBib = rec.resumen || '';\n    } catch (err) {\n      notaBib += 'Respuesta de selección no interpretable.';\n    }\n  }\n}\n\n// ---------- Fila ----------\nconst fila = {\n  indice_original: base.indice_original ?? '',\n  codigo: id.codigo ?? '',\n  nombre_asignatura: id.nombre_asignatura ?? '',\n  carrera: id.carrera ?? '',\n  unidad_responsable: id.unidad_responsable ?? '',\n  semestre_malla: id.semestre_malla ?? '',\n  id_corrida: cfg.id_corrida ?? '',\n  repeticion: cfg.repeticion ?? '',\n  modelo_evaluador: val.meta.modelo_respuesta || val.meta.modelo_solicitado,\n  effort_evaluador: val.meta.effort,\n  version_prompt: cfg.version_prompt ?? '',\n  version_rubrica: cfg.version_rubrica ?? ''\n};\n\nconst CRIT = [\n  ['c1', 'criterio_1_descripcion'], ['c2', 'criterio_2_competencias'], ['c3', 'criterio_3_resultados_aprendizaje'],\n  ['c4', 'criterio_4_contenidos'], ['c5', 'criterio_5_metodologia'], ['c6', 'criterio_6_bibliografia'],\n  ['c7', 'criterio_7_lenguaje']\n];\nfor (const [cx, k] of CRIT) {\n  const c = e[k] || {};\n  fila[`${cx}_nivel`] = c.nivel ?? '';\n  fila[`${cx}_nombre_nivel`] = c.nombre_nivel ?? '';\n  fila[`${cx}_campos_revisados`] = Array.isArray(c.campos_revisados) ? c.campos_revisados.join(', ') : (c.campos_revisados ?? '');\n  fila[`${cx}_evidencia`] = c.evidencia ?? '';\n  fila[`${cx}_justificacion`] = c.justificacion ?? '';\n  fila[`${cx}_descriptor`] = c.descriptor_aplicado ?? '';\n  if (cx === 'c6') {\n    fila.c6_numero_referencias = c.numero_referencias ?? '';\n    fila.c6_formato_autorias = c.formato_autorias ?? '';\n    fila.c6_referencias_con_autoria_personal = c.referencias_con_autoria_personal ?? '';\n    fila.c6_referencias_con_nombre_completo = c.referencias_con_nombre_completo ?? '';\n    fila.c6_nivel_modelo = c.nivel_modelo ?? '';   // solo si el nodo 09 corrigió el nivel con la regla del 80 %\n    fila.c6_requiere_busqueda_externa = c.requiere_revision_bibliografica_externa === true;\n  }\n}\n\nObject.assign(fila, {\n  criterios_aplicables: rg.criterios_aplicables ?? '',\n  puntaje_obtenido: rg.puntaje_obtenido ?? '',\n  puntaje_maximo: rg.puntaje_maximo ?? '',\n  porcentaje: rg.porcentaje ?? '',\n  banda: rg.banda ?? ''\n});\n\nconst AMBITO = { planificacion_docente: 'Planificación docente', programa_asignatura: 'Programa de asignatura' };\nconst sug = Array.isArray(e.sugerencias_mejora) ? e.sugerencias_mejora : [];\nfor (let i = 0; i < 3; i++) {\n  const s = sug[i] || {};\n  fila[`sugerencia_${i + 1}`] = s.accion ?? '';\n  fila[`sugerencia_${i + 1}_criterio`] = s.criterio ?? '';\n  fila[`sugerencia_${i + 1}_ambito`] = AMBITO[s.ambito] ?? (s.ambito ?? '');\n}\n\nconst costoEval = val.meta.costo_evaluacion_usd ?? 0;\nObject.assign(fila, {\n  busqueda_bibliografica_realizada: busqueda,\n  referencias_bibliograficas_sugeridas: JSON.stringify(referencias),\n  referencias_para_rediseno_curricular: JSON.stringify(rediseno),\n  resumen_bibliografico: resumenBib,\n  nota_busqueda_bibliografica: notaBib.trim(),\n  advertencias: (val.advertencias || []).join(' | '),\n  control_calidad_observaciones: e.control_calidad?.observaciones ?? '',\n  tokens_entrada: val.meta.tokens.entrada,\n  tokens_escritura_cache: val.meta.tokens.escritura_cache,\n  tokens_lectura_cache: val.meta.tokens.lectura_cache,\n  tokens_salida: val.meta.tokens.salida,\n  costo_evaluacion_usd: costoEval,\n  costo_bibliografia_usd: Math.round(costoBib * 1e6) / 1e6,\n  costo_total_usd: Math.round((costoEval + costoBib) * 1e6) / 1e6,\n  duracion_evaluacion_s: val.meta.duracion_evaluacion_s,\n  fecha_evaluacion_automatica: $now.toISO(),\n  estado_procesamiento: 'OK',\n  json_evaluacion_completo: JSON.stringify(e)\n});\n\nreturn { json: fila };\n"
+      },
+      "id": "4b7c38ea-b9c7-41f2-93e5-c070bb3c147d",
+      "name": "18 - Consolidar y Preparar Fila",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1W3koNxTvjDWkcDNpcijOJU07bvaJhqQI0VkoQ0vQA9A/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Evaluaciones_Genero_v2"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "indice_original",
+              "displayName": "indice_original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre_asignatura",
+              "displayName": "nombre_asignatura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "carrera",
+              "displayName": "carrera",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "unidad_responsable",
+              "displayName": "unidad_responsable",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "semestre_malla",
+              "displayName": "semestre_malla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_corrida",
+              "displayName": "id_corrida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "repeticion",
+              "displayName": "repeticion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "modelo_evaluador",
+              "displayName": "modelo_evaluador",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "effort_evaluador",
+              "displayName": "effort_evaluador",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "version_prompt",
+              "displayName": "version_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "version_rubrica",
+              "displayName": "version_rubrica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c1_nivel",
+              "displayName": "c1_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c1_nombre_nivel",
+              "displayName": "c1_nombre_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c1_campos_revisados",
+              "displayName": "c1_campos_revisados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c1_evidencia",
+              "displayName": "c1_evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c1_justificacion",
+              "displayName": "c1_justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c1_descriptor",
+              "displayName": "c1_descriptor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c2_nivel",
+              "displayName": "c2_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c2_nombre_nivel",
+              "displayName": "c2_nombre_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c2_campos_revisados",
+              "displayName": "c2_campos_revisados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c2_evidencia",
+              "displayName": "c2_evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c2_justificacion",
+              "displayName": "c2_justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c2_descriptor",
+              "displayName": "c2_descriptor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c3_nivel",
+              "displayName": "c3_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c3_nombre_nivel",
+              "displayName": "c3_nombre_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c3_campos_revisados",
+              "displayName": "c3_campos_revisados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c3_evidencia",
+              "displayName": "c3_evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c3_justificacion",
+              "displayName": "c3_justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c3_descriptor",
+              "displayName": "c3_descriptor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c4_nivel",
+              "displayName": "c4_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c4_nombre_nivel",
+              "displayName": "c4_nombre_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c4_campos_revisados",
+              "displayName": "c4_campos_revisados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c4_evidencia",
+              "displayName": "c4_evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c4_justificacion",
+              "displayName": "c4_justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c4_descriptor",
+              "displayName": "c4_descriptor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c5_nivel",
+              "displayName": "c5_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c5_nombre_nivel",
+              "displayName": "c5_nombre_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c5_campos_revisados",
+              "displayName": "c5_campos_revisados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c5_evidencia",
+              "displayName": "c5_evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c5_justificacion",
+              "displayName": "c5_justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c5_descriptor",
+              "displayName": "c5_descriptor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_nivel",
+              "displayName": "c6_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_nombre_nivel",
+              "displayName": "c6_nombre_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_campos_revisados",
+              "displayName": "c6_campos_revisados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_evidencia",
+              "displayName": "c6_evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_justificacion",
+              "displayName": "c6_justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_descriptor",
+              "displayName": "c6_descriptor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_numero_referencias",
+              "displayName": "c6_numero_referencias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_formato_autorias",
+              "displayName": "c6_formato_autorias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_referencias_con_autoria_personal",
+              "displayName": "c6_referencias_con_autoria_personal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_referencias_con_nombre_completo",
+              "displayName": "c6_referencias_con_nombre_completo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_nivel_modelo",
+              "displayName": "c6_nivel_modelo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c6_requiere_busqueda_externa",
+              "displayName": "c6_requiere_busqueda_externa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c7_nivel",
+              "displayName": "c7_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c7_nombre_nivel",
+              "displayName": "c7_nombre_nivel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c7_campos_revisados",
+              "displayName": "c7_campos_revisados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c7_evidencia",
+              "displayName": "c7_evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c7_justificacion",
+              "displayName": "c7_justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "c7_descriptor",
+              "displayName": "c7_descriptor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "criterios_aplicables",
+              "displayName": "criterios_aplicables",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "puntaje_obtenido",
+              "displayName": "puntaje_obtenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "puntaje_maximo",
+              "displayName": "puntaje_maximo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "porcentaje",
+              "displayName": "porcentaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "banda",
+              "displayName": "banda",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_1",
+              "displayName": "sugerencia_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_1_criterio",
+              "displayName": "sugerencia_1_criterio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_1_ambito",
+              "displayName": "sugerencia_1_ambito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_2",
+              "displayName": "sugerencia_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_2_criterio",
+              "displayName": "sugerencia_2_criterio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_2_ambito",
+              "displayName": "sugerencia_2_ambito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_3",
+              "displayName": "sugerencia_3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_3_criterio",
+              "displayName": "sugerencia_3_criterio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sugerencia_3_ambito",
+              "displayName": "sugerencia_3_ambito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "busqueda_bibliografica_realizada",
+              "displayName": "busqueda_bibliografica_realizada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "referencias_bibliograficas_sugeridas",
+              "displayName": "referencias_bibliograficas_sugeridas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "referencias_para_rediseno_curricular",
+              "displayName": "referencias_para_rediseno_curricular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resumen_bibliografico",
+              "displayName": "resumen_bibliografico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nota_busqueda_bibliografica",
+              "displayName": "nota_busqueda_bibliografica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "advertencias",
+              "displayName": "advertencias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "control_calidad_observaciones",
+              "displayName": "control_calidad_observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tokens_entrada",
+              "displayName": "tokens_entrada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tokens_escritura_cache",
+              "displayName": "tokens_escritura_cache",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tokens_lectura_cache",
+              "displayName": "tokens_lectura_cache",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tokens_salida",
+              "displayName": "tokens_salida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "costo_evaluacion_usd",
+              "displayName": "costo_evaluacion_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "costo_bibliografia_usd",
+              "displayName": "costo_bibliografia_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "costo_total_usd",
+              "displayName": "costo_total_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "duracion_evaluacion_s",
+              "displayName": "duracion_evaluacion_s",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha_evaluacion_automatica",
+              "displayName": "fecha_evaluacion_automatica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado_procesamiento",
+              "displayName": "estado_procesamiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "json_evaluacion_completo",
+              "displayName": "json_evaluacion_completo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d86c0c8a-709c-4cfe-84cd-5464f754c49e",
+      "name": "19 - Guardar Evaluación",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2784,
+        -96
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZtT4duJmbt9RFhG",
+          "name": "Google Sheets account 21"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 20 - Preparar Registro de Error\n// Modo: \"Run Once for Each Item\".\n// Registra las evaluaciones que no superaron la validación, para poder repetirlas\n// y para contar la tasa de fallos por modelo en el análisis de sensibilidad.\n\nconst base = $('06 - Configuración Evaluación').item.json;\nconst cfg = base.configuracion;\nconst id = base.identificacion || {};\nconst val = $json;\n\nreturn {\n  json: {\n    indice_original: base.indice_original ?? '',\n    codigo: id.codigo ?? '',\n    nombre_asignatura: id.nombre_asignatura ?? '',\n    id_corrida: cfg.id_corrida ?? '',\n    repeticion: cfg.repeticion ?? '',\n    modelo_evaluador: val.meta?.modelo_respuesta || val.meta?.modelo_solicitado || cfg.modelo_evaluador,\n    effort_evaluador: val.meta?.effort ?? '',\n    tipo_error: 'EVALUACION_INVALIDA',\n    errores_validacion: (val.errores_validacion || []).join(' | '),\n    advertencias: (val.advertencias || []).join(' | '),\n    stop_reason: val.meta?.stop_reason ?? '',\n    tokens_salida: val.meta?.tokens?.salida ?? '',\n    costo_evaluacion_usd: val.meta?.costo_evaluacion_usd ?? '',\n    fecha: $now.toISO(),\n    respuesta_cruda: JSON.stringify(val.output ?? null).slice(0, 45000)\n  }\n};\n"
+      },
+      "id": "29fb201f-6689-413a-8eac-4d59c3a47e54",
+      "name": "20 - Preparar Registro de Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1W3koNxTvjDWkcDNpcijOJU07bvaJhqQI0VkoQ0vQA9A/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Errores_Genero_v2"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "indice_original",
+              "displayName": "indice_original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "codigo",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre_asignatura",
+              "displayName": "nombre_asignatura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_corrida",
+              "displayName": "id_corrida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "repeticion",
+              "displayName": "repeticion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "modelo_evaluador",
+              "displayName": "modelo_evaluador",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "effort_evaluador",
+              "displayName": "effort_evaluador",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tipo_error",
+              "displayName": "tipo_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "errores_validacion",
+              "displayName": "errores_validacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "advertencias",
+              "displayName": "advertencias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "stop_reason",
+              "displayName": "stop_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tokens_salida",
+              "displayName": "tokens_salida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "costo_evaluacion_usd",
+              "displayName": "costo_evaluacion_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "respuesta_cruda",
+              "displayName": "respuesta_cruda",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "75d2e320-bf06-416c-8491-ccdf7e3629e4",
+      "name": "21 - Guardar Error",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZtT4duJmbt9RFhG",
+          "name": "Google Sheets account 21"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 22 - Resumen Ejecución\n// Modo: \"Run Once for All Items\".\n// Resume la corrida completa: asignaturas evaluadas, errores, costo y tokens totales.\n\nconst items = $input.all().map(i => i.json);\nconst ok = items.filter(r => r.estado_procesamiento === 'OK');\nconst err = items.filter(r => r.tipo_error);\nconst suma = (arr, k) => arr.reduce((s, r) => s + (Number(r[k]) || 0), 0);\n\nlet cfg = {};\ntry { cfg = $('06 - Configuración Evaluación').first().json.configuracion || {}; } catch (e) { /* sin datos */ }\n\nconst costo = suma(ok, 'costo_total_usd') + suma(err, 'costo_evaluacion_usd');\n\nreturn [{\n  json: {\n    id_corrida: cfg.id_corrida ?? '',\n    repeticion: cfg.repeticion ?? '',\n    modelo_evaluador: cfg.modelo_evaluador ?? '',\n    effort_evaluador: cfg.effort_evaluador || 'default',\n    total_procesadas: items.length,\n    evaluadas_correctamente: ok.length,\n    evaluaciones_con_error: err.length,\n    busquedas_bibliograficas_realizadas: ok.filter(r => r.busqueda_bibliografica_realizada === true ||\n      r.busqueda_bibliografica_realizada === 'TRUE' || r.busqueda_bibliografica_realizada === 'true').length,\n    tokens_salida_evaluacion: suma(ok, 'tokens_salida') + suma(err, 'tokens_salida'),\n    costo_total_usd: Math.round(costo * 1e4) / 1e4,\n    duracion_media_evaluacion_s: ok.length ? Math.round(10 * suma(ok, 'duracion_evaluacion_s') / ok.length) / 10 : 0,\n    estado: 'completado'\n  }\n}];\n"
+      },
+      "id": "a75092a8-2508-45a5-ac54-a1bb76f81366",
+      "name": "22 - Resumen Ejecución",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Configuración de la corrida\nEn el nodo **06** se edita todo: modelo, effort, `id_corrida`, `repeticion`, textos de la rúbrica v3.1, ejemplos, prompts y esquemas.\n\nPara repetir la corrida sobre las mismas asignaturas (estabilidad), cambia `id_corrida` o `repeticion` y vuelve a ejecutar.",
+        "height": 260,
+        "width": 400,
+        "color": 4
+      },
+      "id": "0c066492-af1f-42fd-a38e-ce6686c29270",
+      "name": "Nota bf912c",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Credencial de Claude\nLos nodos **08, 13 y 17** usan una credencial *Header Auth*:\n**Name:** `x-api-key`\n**Value:** tu clave de la API de Anthropic.\n\nEl header `anthropic-version` ya está configurado en cada nodo.",
+        "height": 240,
+        "width": 360,
+        "color": 6
+      },
+      "id": "3e0d5767-12e1-4b59-a2fe-1380d440fc73",
+      "name": "Nota efbf8c",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        304,
+        112
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "01 - Iniciar Evaluación": {
+      "main": [
+        [
+          {
+            "node": "02 - Descargar Archivo Maestro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Descargar Archivo Maestro": {
+      "main": [
+        [
+          {
+            "node": "03 - Obtener Asignaturas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03 - Obtener Asignaturas": {
+      "main": [
+        [
+          {
+            "node": "04 - Procesar Asignaturas Una a Una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04 - Procesar Asignaturas Una a Una": {
+      "main": [
+        [
+          {
+            "node": "22 - Resumen Ejecución",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "05 - Preparar Programa para IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05 - Preparar Programa para IA": {
+      "main": [
+        [
+          {
+            "node": "06 - Configuración Evaluación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "06 - Configuración Evaluación": {
+      "main": [
+        [
+          {
+            "node": "07 - Construir Solicitud Evaluación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "07 - Construir Solicitud Evaluación": {
+      "main": [
+        [
+          {
+            "node": "08 - Claude · Evaluar Asignatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "08 - Claude · Evaluar Asignatura": {
+      "main": [
+        [
+          {
+            "node": "09 - Validar y Calcular Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "09 - Validar y Calcular Resultado": {
+      "main": [
+        [
+          {
+            "node": "10 - ¿Evaluación Válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10 - ¿Evaluación Válida?": {
+      "main": [
+        [
+          {
+            "node": "11 - ¿Requiere Búsqueda Bibliográfica?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "20 - Preparar Registro de Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "11 - ¿Requiere Búsqueda Bibliográfica?": {
+      "main": [
+        [
+          {
+            "node": "12 - Construir Solicitud Consulta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "18 - Consolidar y Preparar Fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "12 - Construir Solicitud Consulta": {
+      "main": [
+        [
+          {
+            "node": "13 - Claude · Generar Consulta CrossRef",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "13 - Claude · Generar Consulta CrossRef": {
+      "main": [
+        [
+          {
+            "node": "14 - Interpretar Consulta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "14 - Interpretar Consulta": {
+      "main": [
+        [
+          {
+            "node": "15 - Buscar en CrossRef",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15 - Buscar en CrossRef": {
+      "main": [
+        [
+          {
+            "node": "16 - Construir Solicitud Selección",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "16 - Construir Solicitud Selección": {
+      "main": [
+        [
+          {
+            "node": "17 - Claude · Seleccionar Referencias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "17 - Claude · Seleccionar Referencias": {
+      "main": [
+        [
+          {
+            "node": "18 - Consolidar y Preparar Fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "18 - Consolidar y Preparar Fila": {
+      "main": [
+        [
+          {
+            "node": "19 - Guardar Evaluación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "19 - Guardar Evaluación": {
+      "main": [
+        [
+          {
+            "node": "04 - Procesar Asignaturas Una a Una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "20 - Preparar Registro de Error": {
+      "main": [
+        [
+          {
+            "node": "21 - Guardar Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "21 - Guardar Error": {
+      "main": [
+        [
+          {
+            "node": "04 - Procesar Asignaturas Una a Una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "89175de9-5937-40df-aee7-a498d798ff3f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bc62f27563f42f8c8d8136d177305f75f6c8482429d9ccadc94124c45221b069"
+  },
+  "nodeGroups": [],
+  "id": "d5UQxo6UVf7Jam2B",
+  "tags": []
+}
